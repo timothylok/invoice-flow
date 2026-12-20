@@ -4,3 +4,6 @@
 - Reviewed CLAUDE.md, merged rules.md into it, resolved conflicts and loopholes.
 - Deleted rules.md; created NOTES.md, SESSIONS.md, and project memory files.
 - Next: define the app's user journey and choose a stack.
+- Later: InvoiceFlow plan approved (all 8 phases, local Supabase via Docker, GST-excl half-up rounding, git per phase).
+- Phase 1 done and committed (9e5f757): Next 16 scaffold, shadcn, Vitest/Playwright, app shell; `npm run verify` green.
+- Next: Phase 2 — blocked until Docker Desktop is installed and running.

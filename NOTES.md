@@ -28,7 +28,8 @@ Build the InvoiceFlow MVP per the approved plan:
 - `npm i -D vitest@5` with `@types/node@20` → ERESOLVE (vitest 5 peers `@types/node ^22`). Fixed by `@types/node@^22`.
 
 ## Blockers
-- Docker not installed (as of 2026-12-21) — required from Phase 2.
+- None. Docker Desktop 4.103 installed by Claude at D:\Docker (WSL data root D:\DockerData; Tim asked for D drive). Start it before `supabase start` (CLI at D:\Docker\resources\bin). Note: Docker's WSL VM disk may still live under the D: data root only if the installer honoured it; verify if C: fills.
 
 ## Next steps
-- Phase 2.
+- Phase 2: migrations in supabase/migrations, auth pages, proxy.ts, tests.
+- Local Supabase config is supabase/config.jsonc (CLI now uses JSONC, not config.toml). Started with `npx supabase start -x vector,logflare,imgproxy,edge-runtime`; realtime disabled. Experimental faster stack NOT enabled (CLI suggests it; ask Tim first).
