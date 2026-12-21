@@ -1,0 +1,74 @@
+import { NextResponse } from "next/server";
+import { ZodError } from "zod";
+
+export type ApiErrorCode =
+  | "unauthorized"
+  | "forbidden"
+  | "not_found"
+  | "validation_failed"
+  | "conflict"
+  | "rate_limited"
+  | "bad_request"
+  | "internal";
+
+const STATUS: Record<ApiErrorCode, number> = {
+  unauthorized: 401,
+  forbidden: 403,
+  not_found: 404,
+  validation_failed: 422,
+  conflict: 409,
+  rate_limited: 429,
+  bad_request: 400,
+  internal: 500,
+};
+
+export type ApiSuccess<T> = { data: T; meta?: Record<string, unknown> };
+export type ApiFailure = { error: { code: ApiErrorCode; message: string; details?: unknown } };
+
+export function ok<T>(data: T, init?: { status?: number; meta?: Record<string, unknown> }) {
+  const body: ApiSuccess<T> = init?.meta ? { data, meta: init.meta } : { data };
+  return NextResponse.json(body, { status: init?.status ?? 200 });
+}
+
+export function fail(code: ApiErrorCode, message: string, details?: unknown) {
+  const body: ApiFailure = { error: { code, message, ...(details === undefined ? {} : { details }) } };
+  return NextResponse.json(body, { status: STATUS[code] });
+}
+
+export function validationFailed(err: ZodError) {
+  return fail(
+    "validation_failed",
+    "The request is invalid.",
+    err.issues.map((i) => ({ path: i.path.join("."), message: i.message })),
+  );
+}
+
+/**
+ * Database errors raised by our SQL functions use stable snake_case messages
+ * (e.g. "invoice_not_found"). Map them to HTTP; anything unknown becomes a
+ * generic 500 so internals are never leaked.
+ */
+const DB_ERRORS: Record<string, { code: ApiErrorCode; message: string }> = {
+  invoice_not_found: { code: "not_found", message: "Invoice not found." },
+  event_not_found: { code: "not_found", message: "Not found." },
+  invoice_not_draft: { code: "conflict", message: "Only draft invoices can be issued." },
+  invoice_not_issued: { code: "conflict", message: "This invoice is not in an issued state." },
+  invoice_locked: { code: "conflict", message: "Issued invoices cannot be edited." },
+  invoice_has_no_items: { code: "validation_failed", message: "Add at least one line item." },
+  invoice_total_not_positive: { code: "validation_failed", message: "The invoice total must be greater than zero." },
+  invoice_has_payments: { code: "conflict", message: "An invoice with payments cannot be cancelled." },
+  payment_exceeds_balance: { code: "validation_failed", message: "The payment is more than the outstanding balance." },
+  payment_amount_invalid: { code: "validation_failed", message: "Enter a payment amount greater than zero." },
+  payment_date_invalid: { code: "validation_failed", message: "The payment date cannot be in the future." },
+  rate_limited: { code: "rate_limited", message: "Too many emails sent recently. Try again later." },
+};
+
+export function fromDbError(err: { message: string; code?: string }) {
+  const known = DB_ERRORS[err.message];
+  if (known) return fail(known.code, known.message);
+  if (err.code === "42501") return fail("forbidden", "You do not have access to this resource.");
+  if (err.code === "23503") return fail("conflict", "This record is referenced by other records.");
+  if (err.code === "23505") return fail("conflict", "A record with these details already exists.");
+  console.error("[api] unexpected database error", { code: err.code });
+  return fail("internal", "Something went wrong.");
+}

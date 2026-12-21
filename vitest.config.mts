@@ -1,9 +1,14 @@
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
+import { loadEnv } from "vite";
 
 export default defineConfig({
   plugins: [react()],
-  resolve: { tsconfigPaths: true },
+  resolve: {
+    tsconfigPaths: true,
+    // `server-only` throws outside the Next.js server bundle; make it a no-op under test.
+    alias: { "server-only": new URL("./tests/server-only-stub.ts", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1") },
+  },
   test: {
     projects: [
       {
@@ -20,6 +25,7 @@ export default defineConfig({
         test: {
           name: "integration",
           environment: "node",
+          env: loadEnv("test", process.cwd(), ""),
           include: ["tests/integration/**/*.test.ts"],
           // Integration tests share one local Supabase instance.
           fileParallelism: false,

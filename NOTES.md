@@ -6,7 +6,7 @@ Build the InvoiceFlow MVP per the approved plan:
 
 ## Progress
 - [x] Phase 1 Foundation: Next 16.5.3 + Tailwind 4 + shadcn (base-nova, Base UI), Vitest 5, Playwright 1.66, app shell, `npm run verify`.
-- [ ] Phase 2 DB + auth (needs Docker Desktop running for `supabase start`)
+- [x] Phase 2 DB + auth: migration, RLS, RPCs, auth pages, proxy.ts, withAuth (cookie or bearer). 59 integration + 30 E2E tests.
 - [ ] Phase 3 Business, customers, items
 - [ ] Phase 4 Invoicing engine
 - [ ] Phase 5 PDF + email
@@ -18,7 +18,8 @@ Build the InvoiceFlow MVP per the approved plan:
 - 2026-12-21: rules.md merged into CLAUDE.md and deleted. CLAUDE.md is the single rules source.
 - 2026-12-21: Stack, schema design, rounding/GST rules, status model — see the plan file (items 1–15).
 - Scaffolded in scratchpad then copied in, because create-next-app refuses a non-empty folder.
-- Kept Next 16 defaults `cacheComponents` + `partialPrefetching`. Consequence: any component that reads cookies/session must sit inside `<Suspense>` (see node_modules/next/dist/docs/app/guides/authentication-with-cache-components.md).
+- Turned OFF Next 16's `cacheComponents` + `partialPrefetching` (scaffold defaults) in Phase 2. Why: with them on, Next keeps visited pages mounted-but-hidden (Activity): duplicate element ids broke label association and a signed-out user's dashboard stayed in the DOM; supabase-js's Date.now() also tripped prerender checks. The app is per-user dynamic, so it gains nothing. Don't re-enable without re-testing sign-out.
+- Form fields use `useId()` for ids.
 - shadcn default button/input heights raised to 40px (44px `lg`) for touch targets.
 - `typecheck` runs `next typegen` first because `LayoutProps`/`PageProps` are generated globals.
 - Vite's native `resolve.tsconfigPaths` used instead of the vite-tsconfig-paths plugin.
@@ -31,5 +32,14 @@ Build the InvoiceFlow MVP per the approved plan:
 - None. Docker Desktop 4.103 installed by Claude at D:\Docker (WSL data root D:\DockerData; Tim asked for D drive). Start it before `supabase start` (CLI at D:\Docker\resources\bin). Note: Docker's WSL VM disk may still live under the D: data root only if the installer honoured it; verify if C: fills.
 
 ## Next steps
-- Phase 2: migrations in supabase/migrations, auth pages, proxy.ts, tests.
+- Phase 3: business settings + logo upload, customers CRUD, catalogue items.
 - Local Supabase config is supabase/config.jsonc (CLI now uses JSONC, not config.toml). Started with `npx supabase start -x vector,logflare,imgproxy,edge-runtime`; realtime disabled. Experimental faster stack NOT enabled (CLI suggests it; ask Tim first).
+
+## Phase 2 design notes
+- Privileges: default Supabase grants give anon/authenticated everything on new objects; the migration revokes all and re-grants per column. New tables/functions MUST get explicit grants (and revokes on functions) in their migration.
+- Server-controlled columns (status, number, paid amount, snapshots, delivery_status, next_invoice_number) have no UPDATE/INSERT grant for `authenticated`; only SECURITY DEFINER RPCs write them.
+- `guard_invoice_update` trigger freezes client-editable financial columns once an invoice leaves draft; `guard_invoice_items` does the same for line items.
+- DB error messages are stable snake_case codes mapped to HTTP in `src/lib/api/response.ts` (`fromDbError`). Add new codes in both places.
+- Display status lives in the `invoice_summaries` view; TS `deriveDisplayStatus` (Phase 4) must match it (order: cancelled, draft, paid, overdue, partially_paid, sent, issued).
+- E2E/integration tests leave test users in the local DB; `npx supabase db reset` wipes them.
+- Local Supabase is stopped when Docker stops; `npx supabase start -x vector,logflare,imgproxy,edge-runtime` restarts it (Docker CLI at D:\Docker\resources\bin must be on PATH).
