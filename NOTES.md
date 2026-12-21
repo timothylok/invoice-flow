@@ -32,7 +32,7 @@ Build the InvoiceFlow MVP per the approved plan:
 - None. Docker Desktop 4.103 installed by Claude at D:\Docker (WSL data root D:\DockerData; Tim asked for D drive). Start it before `supabase start` (CLI at D:\Docker\resources\bin). Note: Docker's WSL VM disk may still live under the D: data root only if the installer honoured it; verify if C: fills.
 
 ## Next steps
-Next: Phase 7: dashboard (period selector, NZ financial year default, metrics, recent invoices).
+Next: Phase 8: quality pass + docs (README, ARCHITECTURE, DATABASE, API, DEPLOYMENT, SECURITY, MOBILE_ROADMAP, KNOWN_LIMITATIONS), .env.example, CLAUDE.md section 0, memory.
 - Local Supabase config is supabase/config.jsonc (CLI now uses JSONC, not config.toml). Started with `npx supabase start -x vector,logflare,imgproxy,edge-runtime`; realtime disabled. Experimental faster stack NOT enabled (CLI suggests it; ask Tim first).
 
 ## Phase 2 design notes
@@ -78,3 +78,8 @@ Next: Phase 7: dashboard (period selector, NZ financial year default, metrics, r
 - Migration 3 added `payments.idempotency_key` + unique (invoice, key) and a new `record_payment` signature; a replay returns the original payment (checked under the invoice row lock). Without it a double-click would record twice (invariant: no duplicate charge on retry).
 - No payment reversal/void exists (not in plan): a mistaken payment can't be removed from the UI; list in KNOWN_LIMITATIONS. Invoices with payments can't be cancelled.
 - `supabase gen types --local` fails on CLI 2.98 ("not running"); drop `--local` (local is the default). `db:types` updated.
+
+## Phase 7 (dashboard) lessons
+- Metrics come from SQL `dashboard_metrics(p_from, p_to)` (SECURITY INVOKER so RLS scopes it; sums exact in bigint). Invoiced = issued invoices by issue_date; Received = payments by payment_date; Outstanding/Overdue = current balances as of NZ today, NOT period-bound (labelled so in the UI).
+- Periods: NZ financial year 1 Apr-31 Mar (default), last FY, this month, last 12 calendar months (ends last day of this month), all time. Pure `resolvePeriod` in `src/features/dashboard/period.ts`.
+- "Welcome, {business}" heading is asserted by auth E2E tests; keep it.

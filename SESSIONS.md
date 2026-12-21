@@ -22,3 +22,8 @@
 - Added payments: idempotency migration, service, API (GET/POST), record-payment dialog, payment history.
 - Verified: lint, typecheck, 119 unit, 121 integration, 78 E2E pass.
 - Next: Phase 7 dashboard, Phase 8 docs/quality.
+
+## 2026-12-21 (Phase 7)
+- Added dashboard: metrics RPC migration, period logic, API (GET /api/v1/dashboard), page with period selector, key figures, recent invoices.
+- Verified: lint, typecheck, 124 unit, 125 integration, 84 E2E pass.
+- Next: Phase 8 quality + docs.

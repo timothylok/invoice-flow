@@ -249,6 +249,11 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"dashboard_metrics":
+{ Args: { "p_from"?: string,"p_to"?: string }; Returns: {
+              "invoiced_count": number,"invoiced_minor": number,"outstanding_count": number,"outstanding_minor": number,"overdue_count": number,"overdue_minor": number,"received_minor": number
+            }[]
+                           },
 "finish_invoice_send":
 { Args: { "p_error"?: string,"p_event_id": string,"p_provider_message_id"?: string,"p_status": string }; Returns: undefined
                            },
