@@ -1,0 +1,28 @@
+# Database
+
+Migrations in `supabase/migrations/` (applied in order; local only so far).
+
+| Migration | Adds |
+|---|---|
+| `…01_core_schema` | tables, RLS, view, signup trigger, issue/cancel/payment/send functions, logo bucket |
+| `…02_invoice_engine` | `recalc_draft_totals`, `save_draft_invoice`, stricter `issue_invoice` (snapshots) |
+| `…03_payment_idempotency` | `payments.idempotency_key`, new `record_payment` signature |
+| `…04_dashboard_metrics` | `dashboard_metrics(p_from, p_to)` (SECURITY INVOKER) |
+
+## Tables
+`profiles` (1:1 with auth user) · `businesses` (settings, GST, bank, next invoice number) · `customers` (archive, never hard-delete while invoiced) · `catalogue_items` · `invoices` · `invoice_items` · `payments` · `invoice_email_events`. View `invoice_summaries` adds `customer_name`, `outstanding_minor`, `display_status` (security_invoker).
+
+## Key constraints
+- `unique (business_id, invoice_number)`; `total = subtotal − discount + tax`; `amount_paid ≤ total`; issued invoices must have a number.
+- Customers: `ON DELETE RESTRICT` from invoices.
+- `unique (invoice_id, idempotency_key)` on email events and payments.
+- Triggers freeze issued invoices and their items.
+
+## Functions (all `search_path = ''`, ownership-checked, not executable by `anon`)
+`save_draft_invoice` (caller rights) · `issue_invoice` · `cancel_invoice` (refused if payments exist) · `record_payment` · `request_invoice_send` / `finish_invoice_send` (20 sends/business/hour) · `dashboard_metrics`.
+
+## Storage
+Private bucket `business-logos`, path `{business_id}/logo`; PNG/JPEG/WebP only (checked by magic bytes), ≤ 1 MB; policies tie access to the owner.
+
+## Rules of thumb
+Grants are column-level for writes. After any migration run `npm run db:reset` then `npm run db:types`, and add a tenant-isolation test for anything new.

@@ -1,0 +1,18 @@
+# Security
+
+## Controls
+- **Isolation:** RLS on every table; user-scoped Supabase client on every request; the secret key never runs in request paths. Tests prove user B gets 404/empty on every route and function.
+- **Auth:** Supabase Auth; `proxy.ts` is default-deny; identity from verified claims; Bearer tokens verified with `auth.getUser`. Open-redirect-safe `next` handling.
+- **Integrity:** totals/numbers/status/payments only via SQL functions; issued invoices frozen; client-sent totals ignored; unique + check constraints.
+- **Idempotency:** send and payment keys; 20 sends/business/hour.
+- **Input:** Zod at every boundary; SQL via the client library (no string SQL; search input escaped); ids validated as UUIDs.
+- **Email:** fixed From address, business email as Reply-To; header-injection characters stripped; HTML body escaped; no bank details in the body; provider errors sanitised before storing.
+- **Files:** logos checked by magic bytes, SVG refused, private bucket, size limit. PDFs rendered on demand, never stored.
+- **Headers:** nosniff, frame deny, referrer policy, permissions policy, HSTS (tested).
+- **Secrets:** only `.env.example` is tracked; `npm audit --omit=dev` reported 0 vulnerabilities on 2026-12-21; logs avoid passwords, keys and bank numbers.
+
+## Not done
+- No Content-Security-Policy (needs nonces with Next inline scripts).
+- No rate limiting on login/register beyond Supabase's own limits; no CAPTCHA.
+- No audit log, MFA, or account deletion/export flow.
+- Not penetration-tested; not reviewed by an independent person.

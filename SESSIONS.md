@@ -27,3 +27,8 @@
 - Added dashboard: metrics RPC migration, period logic, API (GET /api/v1/dashboard), page with period selector, key figures, recent invoices.
 - Verified: lint, typecheck, 124 unit, 125 integration, 84 E2E pass.
 - Next: Phase 8 quality + docs.
+
+## 2026-12-21 (Phase 8)
+- Security headers + tests, docs (README, docs/*), CLAUDE.md section 0, memory.
+- Verified: verify (lint, typecheck, 124 unit, build), 125 integration, 90 E2E pass.
+- Next: Tim decides on cloud accounts / deploy / push. Nothing external has been done.
