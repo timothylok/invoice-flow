@@ -65,7 +65,7 @@ Next: MVP complete locally. Awaiting Tim: cloud accounts, push, deploy (all Ask-
 - Customer picker caps at 100 active customers and catalogue at 100 items (limitation for KNOWN_LIMITATIONS).
 
 ## Phase 5 (PDF + email) lessons
-- Built-in PDF fonts (Helvetica) DROP macrons ("Māori" -> "Mori"). We embed Geist Regular (copied from next's @vercel/og, OFL) in `assets/fonts/`; single weight, so no bold. Traced into functions via `outputFileTracingIncludes`.
+- Built-in PDF fonts (Helvetica) DROP macrons ("Māori" -> "Mori"). We embed Google Sans Flex 9pt Regular+Bold (OFL, supplied by Tim) in `assets/fonts/`; bold covers macrons too. Traced into functions via `outputFileTracingIncludes`.
 - `pdftotext` also drops them when extracting, which looked like a font bug; PyMuPDF extracts correctly. Check PDFs visually (pymupdf -> png), not just by text.
 - Rendering a PDF inside the jsdom unit project corrupts it; render in node (integration project).
 - react-pdf needs `flex: 1` (not flexGrow/flexShrink) for a wrapping description column, and a lineHeight on large titles.

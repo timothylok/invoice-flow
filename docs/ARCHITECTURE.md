@@ -15,7 +15,7 @@ Browser/mobile client → Next.js (pages, server actions, `/api/v1` route handle
 - `features/invoices/domain`: `calculateTotals`, `deriveDisplayStatus`, `formatInvoiceNumber`, quantity parsing, `buildInvoiceViewModel` (shared by the page, the PDF and the email), identifier prompt for supplies over $1,000.
 - `features/dashboard/period.ts`: NZ financial-year periods.
 - `lib/email`: provider interface with `resend` (REST, `Idempotency-Key`), `mock`, and `disabled`.
-- `lib/pdf`: react-pdf template (Geist font for macrons), rendered on demand, never stored.
+- `lib/pdf`: react-pdf template (Google Sans Flex, OFL, for macrons; Regular + Bold), rendered on demand, never stored.
 - `lib/api`: `withAuth` (cookie or Bearer), `{data}` / `{error}` envelope, Zod parsing.
 - `proxy.ts`: default-deny route protection and session refresh (Next 16's replacement for middleware).
 

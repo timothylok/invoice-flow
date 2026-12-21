@@ -4,22 +4,21 @@ import { Document, Font, Image, Page, StyleSheet, Text, View, renderToBuffer } f
 import type { InvoiceViewModel } from "@/features/invoices/domain";
 
 /*
- * The built-in PDF fonts (Helvetica) drop macrons, so "Māori" prints as "Mori". Geist covers them.
- * Geist has a single weight; bold is Timeburner Bold (freeware, supplied by Tim).
- * Timeburner Bold has NO macron glyphs: use bold only for fixed labels and amounts, never user-entered text.
+ * The built-in PDF fonts (Helvetica) drop macrons, so "Māori" prints as "Mori". Google Sans Flex (OFL) covers them,
+ * in both Regular and Bold. Verify macrons in the rendered PDF if you change fonts.
  */
 const FONT_DIR = path.join(process.cwd(), "assets", "fonts");
 Font.register({
-  family: "Geist",
+  family: "GoogleSansFlex",
   fonts: [
-    { src: path.join(FONT_DIR, "Geist-Regular.ttf"), fontWeight: 400 },
-    { src: path.join(FONT_DIR, "Timeburner-Bold.ttf"), fontWeight: 700 },
+    { src: path.join(FONT_DIR, "GoogleSansFlex-Regular.ttf"), fontWeight: 400 },
+    { src: path.join(FONT_DIR, "GoogleSansFlex-Bold.ttf"), fontWeight: 700 },
   ],
 });
 Font.registerHyphenationCallback((word) => [word]);
 
 const s = StyleSheet.create({
-  page: { fontFamily: "Geist", fontSize: 10, padding: 40, color: "#1c1917", lineHeight: 1.4 },
+  page: { fontFamily: "GoogleSansFlex", fontSize: 10, padding: 40, color: "#1c1917", lineHeight: 1.4 },
   row: { flexDirection: "row", justifyContent: "space-between" },
   logo: { maxWidth: 140, maxHeight: 60, objectFit: "contain", marginBottom: 8 },
   title: { fontWeight: 700, fontSize: 24, lineHeight: 1.2, color: "#0f766e", textAlign: "right", marginBottom: 4 },
@@ -47,7 +46,7 @@ export function InvoicePdf({ vm, logo }: { vm: InvoiceViewModel; logo?: { data: 
           <View style={{ width: 280 }}>
             {/* eslint-disable-next-line jsx-a11y/alt-text -- react-pdf Image is not an HTML img and has no alt */}
             {logo ? <Image src={{ data: logo.data, format: logo.format }} style={s.logo} /> : null}
-            <Text style={{ fontSize: 14 }}>{vm.seller.name}</Text>
+            <Text style={{ fontSize: 14, fontWeight: 700 }}>{vm.seller.name}</Text>
             {vm.seller.contactPerson ? <Text>{vm.seller.contactPerson}</Text> : null}
             {vm.seller.address ? <Text style={s.muted}>{vm.seller.address}</Text> : null}
             {vm.seller.email ? <Text style={s.muted}>{vm.seller.email}</Text> : null}

@@ -13,7 +13,6 @@
 - Display status "Sent" means the email service accepted the message, not that it was delivered. No bounce/delivery webhooks.
 - A crash between recording a send and recording its outcome leaves it "In progress"; the user sends again with a new key.
 - Logos in WebP upload fine but are omitted from PDFs (react-pdf supports PNG/JPEG only).
-- PDF font (Geist) has one weight, so no bold.
 - Logo upload is web-only (no REST endpoint).
 
 ## Operations

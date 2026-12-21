@@ -67,7 +67,7 @@ describe("PDF", () => {
     const bytes = Buffer.from(await res.arrayBuffer());
     expect(bytes.subarray(0, 5).toString()).toBe("%PDF-");
     // Helvetica would drop macrons; this font name appearing proves the Unicode font was embedded.
-    expect(bytes.toString("latin1")).toContain("Geist");
+    expect(bytes.toString("latin1")).toContain("GoogleSansFlex");
     const dl = await raw(pdfRoute.GET, ta, { id, query: "?download=1" });
     expect(dl.headers.get("content-disposition")).toMatch(/^attachment;/);
   });
