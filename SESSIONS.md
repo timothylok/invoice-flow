@@ -10,3 +10,5 @@
 - Docker Desktop installed to D:\Docker; local Supabase running; Phase 2 committed (f5399b1): schema, RLS, RPCs, auth, 59 integration + 30 E2E tests.
 - Turned off Next cacheComponents (hidden-page DOM broke labels/sign-out). Phase 3 done: settings, logo, customers, items, REST API; fixed form-reset data loss, GST checkbox desync, mobile overflow.
 - Next: Phase 4 invoicing engine.
+- Phase 4 done: invoice engine migration (recalc/save_draft/issue), BigInt totals + status domain code with SQL parity tests, /api/v1/invoices routes, create/edit/list/detail UI. 108 unit, 102 integration, 66 E2E pass.
+- Next: Phase 5 PDF + email.

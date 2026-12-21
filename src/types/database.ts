@@ -298,6 +298,9 @@ isOneToOne: false
 "nz_today":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"recalc_draft_totals":
+{ Args: { "p_invoice_id": string }; Returns: undefined
+                           },
 "record_payment":
 { Args: { "p_amount_minor": number,"p_invoice_id": string,"p_notes"?: string,"p_payment_date": string,"p_payment_method": string,"p_reference"?: string }; Returns: {
               "amount_minor": number,
@@ -322,7 +325,41 @@ isOneToOne: false
                            },
 "round_half_up":
 { Args: { "x": number }; Returns: number
-                           }
+                           },
+"save_draft_invoice":
+{ Args: { "p_customer_id": string,"p_discount_bp": number,"p_due_date": string,"p_invoice_id": string,"p_issue_date": string,"p_items": Json,"p_notes": string,"p_payment_instructions": string }; Returns: {
+              "amount_paid_minor": number,
+"business_id": string,
+"business_snapshot": Json | null,
+"cancelled_at": string | null,
+"created_at": string,
+"currency": string,
+"customer_id": string,
+"customer_snapshot": Json | null,
+"delivery_status": string,
+"discount_bp": number,
+"discount_minor": number,
+"due_date": string,
+"gst_registered": boolean,
+"id": string,
+"invoice_number": string | null,
+"issue_date": string,
+"issued_at": string | null,
+"lifecycle_status": string,
+"notes": string | null,
+"payment_instructions": string | null,
+"subtotal_minor": number,
+"tax_minor": number,
+"tax_rate_bp": number,
+"total_minor": number,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "invoices"
+        isOneToOne: true
+        isSetofReturn: false
+      } }
           }
           Enums: {
             [_ in never]: never

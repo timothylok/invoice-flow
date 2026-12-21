@@ -52,7 +52,11 @@ export function validationFailed(err: ZodError) {
 const DB_ERRORS: Record<string, { code: ApiErrorCode; message: string }> = {
   invoice_not_found: { code: "not_found", message: "Invoice not found." },
   event_not_found: { code: "not_found", message: "Not found." },
-  invoice_not_draft: { code: "conflict", message: "Only draft invoices can be issued." },
+  invoice_not_draft: { code: "conflict", message: "Only draft invoices can be edited or issued." },
+  customer_not_found: { code: "validation_failed", message: "Choose a customer." },
+  customer_archived: { code: "validation_failed", message: "That customer is archived. Restore them or choose another." },
+  items_invalid: { code: "validation_failed", message: "The line items are not valid." },
+  too_many_items: { code: "validation_failed", message: "An invoice can have up to 100 line items." },
   invoice_not_issued: { code: "conflict", message: "This invoice is not in an issued state." },
   invoice_locked: { code: "conflict", message: "Issued invoices cannot be edited." },
   invoice_has_no_items: { code: "validation_failed", message: "Add at least one line item." },
@@ -63,6 +67,11 @@ const DB_ERRORS: Record<string, { code: ApiErrorCode; message: string }> = {
   payment_date_invalid: { code: "validation_failed", message: "The payment date cannot be in the future." },
   rate_limited: { code: "rate_limited", message: "Too many emails sent recently. Try again later." },
 };
+
+/** Friendly text for one of our stable SQL error messages, or null if it is not one. */
+export function fromDbMessage(message: string): string | null {
+  return DB_ERRORS[message]?.message ?? null;
+}
 
 export function fromDbError(err: { message: string; code?: string }) {
   const known = DB_ERRORS[err.message];

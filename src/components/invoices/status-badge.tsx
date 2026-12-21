@@ -1,7 +1,9 @@
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
-export type DisplayStatus = "draft" | "issued" | "sent" | "partially_paid" | "paid" | "overdue" | "cancelled";
+import type { DisplayStatus } from "@/features/invoices/domain";
+
+export type { DisplayStatus };
 
 const LABELS: Record<DisplayStatus, string> = {
   draft: "Draft",

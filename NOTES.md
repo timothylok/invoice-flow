@@ -32,7 +32,7 @@ Build the InvoiceFlow MVP per the approved plan:
 - None. Docker Desktop 4.103 installed by Claude at D:\Docker (WSL data root D:\DockerData; Tim asked for D drive). Start it before `supabase start` (CLI at D:\Docker\resources\bin). Note: Docker's WSL VM disk may still live under the D: data root only if the installer honoured it; verify if C: fills.
 
 ## Next steps
-- Phase 4: invoicing engine (money calc in src/features/invoices/domain, create flow, list, detail). Must mirror SQL issue_invoice rounding; add a TS-vs-SQL parity test.
+- Phase 5: PDF (Node route handler) + email send (mock/resend/disabled adapters, idempotency, rate limit wiring).
 - Local Supabase config is supabase/config.jsonc (CLI now uses JSONC, not config.toml). Started with `npx supabase start -x vector,logflare,imgproxy,edge-runtime`; realtime disabled. Experimental faster stack NOT enabled (CLI suggests it; ask Tim first).
 
 ## Phase 2 design notes
@@ -54,3 +54,12 @@ Build the InvoiceFlow MVP per the approved plan:
 - Search text goes through `ilikePattern` (strips filter syntax, escapes wildcards) before use in PostgREST `or()`.
 - GST number: format-only validation (8-9 digits); IRD checksum NOT verified (list in KNOWN_LIMITATIONS).
 - Logo: validated by magic bytes + 1 MB, stored at `{business_id}/logo` (no extension), private bucket, shown via 1-hour signed URL. next.config raises Server Action body limit to 2 MB for it.
+
+## Phase 4 (invoicing engine) - done
+- Totals are computed ONLY in SQL for persistence (`recalc_draft_totals`, shared by `save_draft_invoice` and `issue_invoice`); the client/API never send totals or tax. TS `calculateTotals` (BigInt, `src/features/invoices/domain`) powers the live preview and is proven identical by `tests/integration/invoice-engine.test.ts` (edge cases + 60 seeded random invoices, GST and non-GST; also TS `deriveDisplayStatus` vs the SQL view). Change one => change both.
+- `save_draft_invoice` runs as the caller (RLS), replaces lines atomically; archived customers can't be newly chosen but stay on existing drafts.
+- Editor (`src/app/(app)/invoices/invoice-editor.tsx`) is client-state, NOT a native form, so React 19 form reset doesn't apply. After "saved but issue failed" the action returns `savedId` and the editor reuses it, so a retry never creates a second draft. Success redirects.
+- Issue/cancel/delete: second click to confirm (no browser dialogs). Concurrent issue of the same draft: exactly one wins (409 for the rest); concurrent issue of different drafts gives gap-free numbers (tested).
+- $1,000 identifier prompt: `needsCustomerIdentifier` (strictly over, GST-inclusive total); prompt only, never blocks.
+- tsconfig target raised to ES2020 for BigInt literals. `npm run db:types` now writes via a temp file so a failed generation can't empty `database.ts`.
+- Customer picker caps at 100 active customers and catalogue at 100 items (limitation for KNOWN_LIMITATIONS).
