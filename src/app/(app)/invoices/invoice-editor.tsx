@@ -13,6 +13,7 @@ import { addDays, isIsoDate } from "@/lib/dates";
 import { formatMoney, minorToInput, parseMoneyInput } from "@/lib/money";
 import { bpToPercentInput, parsePercentInput } from "@/lib/money/percent";
 import { saveInvoiceAction } from "./actions";
+import { saveQuoteAction } from "../quotes/actions";
 
 export type EditorCustomer = { id: string; name: string; company_name: string | null; email: string | null; phone: string | null; billing_address: string | null };
 export type EditorCatalogueItem = { id: string; name: string; description: string | null; unit_price_minor: number };
@@ -23,6 +24,8 @@ export type EditorInitial = {
   discount_bp: number;
   notes: string;
   payment_instructions: string;
+  /** Quotes only: fixed-price quote or approximate estimate. */
+  kind?: "quote" | "estimate";
   lines: { description: string; quantity_milli: number; unit_price_minor: number }[];
 };
 
@@ -32,7 +35,12 @@ const STEPS = ["Customer", "Items", "Review"] as const;
 let keySeq = 0;
 const newLine = (d = "", q = "1", p = ""): Line => ({ key: keySeq++, description: d, quantity: q, price: p });
 
+/**
+ * Shared editor for invoices and quotes/estimates. In quote mode the second date is "Valid until"
+ * (stored as expiry_date), there are no payment instructions, and the final step finalises a quote.
+ */
 export function InvoiceEditor({
+  mode = "invoice",
   invoiceId,
   customers,
   items,
@@ -48,7 +56,12 @@ export function InvoiceEditor({
   currency: string;
   initial: EditorInitial;
   today: string;
+  mode?: "invoice" | "quote";
 }) {
+  const quote = mode === "quote";
+  const [kind, setKind] = useState<"quote" | "estimate">(initial.kind ?? "quote");
+  const docName = quote ? (kind === "estimate" ? "estimate" : "quote") : "invoice";
+  const dueName = quote ? "expiry date" : "due date";
   const [step, setStep] = useState(0);
   const [customerId, setCustomerId] = useState(initial.customer_id);
   const [issueDate, setIssueDate] = useState(initial.issue_date);
@@ -83,8 +96,8 @@ export function InvoiceEditor({
     const e: Record<string, string> = {};
     if (!customerId) e.customer_id = "Choose a customer.";
     if (!isIsoDate(issueDate)) e.issue_date = "Enter a valid issue date.";
-    if (!isIsoDate(dueDate)) e.due_date = "Enter a valid due date.";
-    else if (isIsoDate(issueDate) && dueDate < issueDate) e.due_date = "The due date can't be before the issue date.";
+    if (!isIsoDate(dueDate)) e.due_date = `Enter a valid ${dueName}.`;
+    else if (isIsoDate(issueDate) && dueDate < issueDate) e.due_date = `The ${dueName} can't be before the ${quote ? "quote" : "issue"} date.`;
     if (upTo >= 1) {
       if (discountBp === null) e.discount = "Enter a percentage between 0 and 100.";
       parsedLines.forEach(({ l, q, p }, i) => {
@@ -127,23 +140,24 @@ export function InvoiceEditor({
     setErrors({});
     setBanner(null);
     startTransition(async () => {
-      const result = await saveInvoiceAction(
-        draftId,
-        {
-          customer_id: customerId,
-          issue_date: issueDate,
-          due_date: dueDate,
-          discount_bp: discountBp ?? 0,
-          notes,
-          payment_instructions: payInstr,
-          items: parsedLines.map(({ l, q, p }) => ({ description: l.description.trim(), quantity: (q as number) / 1000, unit_price_minor: p as number })),
-        },
-        intent,
-      );
+      const common = {
+        customer_id: customerId,
+        issue_date: issueDate,
+        discount_bp: discountBp ?? 0,
+        notes,
+        items: parsedLines.map(({ l, q, p }) => ({ description: l.description.trim(), quantity: (q as number) / 1000, unit_price_minor: p as number })),
+      };
+      const result = quote
+        ? await saveQuoteAction(draftId, { ...common, kind, expiry_date: dueDate }, intent)
+        : await saveInvoiceAction(draftId, { ...common, due_date: dueDate, payment_instructions: payInstr }, intent);
       // A successful save redirects, so we only get here on failure.
       if (result?.savedId) setDraftId(result.savedId);
       setBanner(result?.error ?? "Something went wrong.");
-      if (result?.fieldErrors) setErrors(result.fieldErrors);
+      if (result?.fieldErrors) {
+        const fe = { ...result.fieldErrors };
+        if (fe.expiry_date) fe.due_date ??= fe.expiry_date;
+        setErrors(fe);
+      }
     });
   }
 
@@ -159,7 +173,7 @@ export function InvoiceEditor({
   }
 
   const lineError = (i: number, f: string) => errors[`line.${i}.${f}`] ?? errors[`items.${i}.${f === "price" ? "unit_price_minor" : f}`];
-  const needsIdentifier = needsCustomerIdentifier(totals.total_minor, customer);
+  const needsIdentifier = !quote && needsCustomerIdentifier(totals.total_minor, customer);
 
   return (
     <div className="mx-auto max-w-3xl pb-44 md:pb-32">
@@ -187,6 +201,22 @@ export function InvoiceEditor({
 
       {step === 0 ? (
         <section aria-label="Customer and dates" className="space-y-4">
+          {quote ? (
+            <fieldset className="space-y-2">
+              <legend className="text-sm font-medium">Type</legend>
+              <div className="grid grid-cols-2 gap-2">
+                {(["quote", "estimate"] as const).map((k) => (
+                  <label key={k} className={`flex min-h-11 cursor-pointer flex-col justify-center rounded-lg border px-3 py-2 text-sm ${kind === k ? "border-primary bg-primary/5" : ""}`}>
+                    <span className="flex items-center gap-2 font-medium">
+                      <input type="radio" name="kind" value={k} checked={kind === k} onChange={() => setKind(k)} className="accent-primary" />
+                      {k === "quote" ? "Quote" : "Estimate"}
+                    </span>
+                    <span className="text-xs text-muted-foreground">{k === "quote" ? "Fixed price for the job" : "Best guess; final cost may differ"}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ) : null}
           <SelectField label="Customer" value={customerId} onChange={(e) => setCustomerId(e.target.value)} error={errors.customer_id}>
             <option value="">Choose a customer…</option>
             {customers.map((c) => (
@@ -205,7 +235,7 @@ export function InvoiceEditor({
           </p>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field
-              label="Issue date"
+              label={quote ? "Quote date" : "Issue date"}
               type="date"
               value={issueDate}
               onChange={(e) => {
@@ -219,7 +249,7 @@ export function InvoiceEditor({
               }}
               error={errors.issue_date}
             />
-            <Field label="Due date" type="date" value={dueDate} min={issueDate} onChange={(e) => setDueDate(e.target.value)} error={errors.due_date} />
+            <Field label={quote ? "Valid until" : "Due date"} type="date" value={dueDate} min={issueDate} onChange={(e) => setDueDate(e.target.value)} error={errors.due_date} />
           </div>
           <p className="text-xs text-muted-foreground">Dates are New Zealand dates. Today is {today}.</p>
         </section>
@@ -281,15 +311,15 @@ export function InvoiceEditor({
             ) : null}
           </div>
           <Field label="Discount (%)" inputMode="decimal" placeholder="0" value={discount} onChange={(e) => setDiscount(e.target.value)} error={errors.discount} hint="Optional. Applied to the subtotal before GST." />
-          <TextareaField label="Notes (shown on the invoice)" value={notes} maxLength={2000} onChange={(e) => setNotes(e.target.value)} rows={3} />
-          <TextareaField
+          <TextareaField label={`Notes (shown on the ${docName})`} value={notes} maxLength={2000} onChange={(e) => setNotes(e.target.value)} rows={3} hint={quote ? "Scope, inclusions, exclusions, access notes." : undefined} />
+          {quote ? null : <TextareaField
             label="Payment instructions"
             value={payInstr}
             maxLength={2000}
             onChange={(e) => setPayInstr(e.target.value)}
             rows={3}
             hint="Leave blank to use the instructions from your business settings."
-          />
+          />}
         </section>
       ) : null}
 
@@ -299,7 +329,7 @@ export function InvoiceEditor({
             <p className="font-medium">{customer?.name ?? "No customer"}</p>
             {customer?.company_name ? <p className="text-muted-foreground">{customer.company_name}</p> : null}
             <p className="mt-2 text-muted-foreground">
-              Issued {issueDate} · Due {dueDate}
+              {quote ? `${kind === "estimate" ? "Estimate" : "Quote"} dated ${issueDate} · Valid until ${dueDate}` : `Issued ${issueDate} · Due ${dueDate}`}
             </p>
           </div>
           <ul className="divide-y rounded-2xl border bg-card text-sm">
@@ -344,7 +374,7 @@ export function InvoiceEditor({
               <ArrowLeft aria-hidden /> Back
             </Button>
           ) : (
-            <Link href={draftId ? `/invoices/${draftId}` : "/invoices"} className={buttonVariants({ variant: "outline" })}>
+            <Link href={`/${quote ? "quotes" : "invoices"}${draftId ? `/${draftId}` : ""}`} className={buttonVariants({ variant: "outline" })}>
               Cancel
             </Link>
           )}
@@ -358,7 +388,7 @@ export function InvoiceEditor({
               </Button>
             ) : (
               <SubmitButton type="button" pending={pending} onClick={() => submit("issue")}>
-                Issue invoice
+                {quote ? `Finalise ${docName}` : "Issue invoice"}
               </SubmitButton>
             )}
           </div>

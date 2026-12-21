@@ -56,6 +56,8 @@ export async function saveInvoicingSettings(_prev: FormState, formData: FormData
     payment_instructions: f.payment_instructions,
     invoice_prefix: f.invoice_prefix ?? "",
     default_payment_terms: f.default_payment_terms?.trim() === "" ? Number.NaN : Number(f.default_payment_terms),
+    quote_prefix: f.quote_prefix ?? "",
+    default_quote_validity_days: f.default_quote_validity_days?.trim() === "" ? Number.NaN : Number(f.default_quote_validity_days),
   });
   if (!parsed.success) {
     const errors = zodFieldErrors(parsed.error.issues, { gst_rate_bp: "gst_rate" });

@@ -25,6 +25,9 @@ Build the InvoiceFlow MVP per the approved plan:
 - Vite's native `resolve.tsconfigPaths` used instead of the vite-tsconfig-paths plugin.
 - shadcn 4 depends on the `cn` package (github.com/shadcn-ui/cn) — checked, legitimate.
 
+- 2026-12-22: PDF font is Google Sans Flex 9pt Regular+Bold (OFL, supplied by Tim). Timeburner Bold was tried first and dropped: no macron glyphs.
+- 2026-12-22: Quotes/estimates (Tim approved): separate tables (not a flag on invoices) so invoice numbering, immutability, payments and dashboard maths are untouched. Kind quote|estimate per document; tradie marks accepted/declined (no public client page); default validity 14 days (setting); own number sequence QU-; accepted quote converts to a DRAFT invoice, idempotently (quotes.converted_invoice_id; no source column on invoices). Expired quotes can't be accepted. Email limit 20/hour shared by invoices + quotes. The invoice editor/PDF/send dialog are shared via a `mode`/view-model labels.
+
 ## Failed approaches
 - `npm i -D vitest@5` with `@types/node@20` → ERESOLVE (vitest 5 peers `@types/node ^22`). Fixed by `@types/node@^22`.
 
@@ -32,6 +35,7 @@ Build the InvoiceFlow MVP per the approved plan:
 - None. Docker Desktop 4.103 installed by Claude at D:\Docker (WSL data root D:\DockerData; Tim asked for D drive). Start it before `supabase start` (CLI at D:\Docker\resources\bin). Note: Docker's WSL VM disk may still live under the D: data root only if the installer honoured it; verify if C: fills.
 
 ## Next steps
+- `npm run db:types` failed via npm on 2026-12-22 ("Must specify one of --local…"/"not running") while `npx supabase gen types typescript --schema public > src/types/database.ts` worked from bash with Docker on PATH. Use npx directly.
 Next: MVP complete locally. Awaiting Tim: cloud accounts, push, deploy (all Ask-first). See docs/KNOWN_LIMITATIONS.md.
 - Local Supabase config is supabase/config.jsonc (CLI now uses JSONC, not config.toml). Started with `npx supabase start -x vector,logflare,imgproxy,edge-runtime`; realtime disabled. Experimental faster stack NOT enabled (CLI suggests it; ask Tim first).
 

@@ -1,12 +1,14 @@
 import "server-only";
-import { buildInvoiceViewModel } from "@/features/invoices/domain";
+import { buildInvoiceViewModel, type InvoiceViewModel } from "@/features/invoices/domain";
+import { buildQuoteViewModel } from "@/features/quotes/domain";
 import { getEmailProvider, getFromAddress, EmailSendError, type EmailProvider } from "@/lib/email";
-import { renderInvoiceEmail } from "@/lib/email/template";
+import { renderInvoiceEmail, renderQuoteEmail } from "@/lib/email/template";
 import { renderInvoicePdf } from "@/lib/pdf/invoice-pdf";
 import { loadLogoForPdf } from "@/lib/pdf/logo";
 import type { SendInvoiceInput } from "@/lib/validation/send";
 import { ServiceError, throwDb } from "./errors";
 import { getInvoice } from "./invoice-service";
+import { getQuote } from "./quote-service";
 import type { Db } from "./types";
 import type { Tables } from "@/types/database";
 
@@ -55,14 +57,51 @@ export async function sendInvoice(
     p_message: input.message ?? undefined,
   });
   throwDb(error);
-  const req = data?.[0];
+  return deliver(db, data?.[0], input, provider, "finish_invoice_send", async () => {
+    const { vm, pdf } = await buildInvoicePdf(db, invoiceId);
+    return { vm, pdf, content: renderInvoiceEmail(vm, input.message ?? null) };
+  });
+}
+
+/** Emails a finalised quote/estimate. Same retry safety as sendInvoice. */
+export async function sendQuote(
+  db: Db,
+  quoteId: string,
+  input: SendInvoiceInput,
+  provider: EmailProvider | null = getEmailProvider(),
+): Promise<SendResult> {
+  if (!provider) throw new ServiceError("unavailable", "Email sending is not set up yet.");
+  const { quote } = await getQuote(db, quoteId);
+  if (quote.status === "draft") throw new ServiceError("conflict", "Finalise the quote before sending it.");
+
+  const { data, error } = await db.rpc("request_quote_send", {
+    p_quote_id: quoteId,
+    p_recipient: input.recipient_email,
+    p_idempotency_key: input.idempotency_key,
+    p_message: input.message ?? undefined,
+  });
+  throwDb(error);
+  return deliver(db, data?.[0], input, provider, "finish_quote_send", async () => {
+    const { vm, pdf } = await buildQuotePdf(db, quoteId);
+    return { vm, pdf, content: renderQuoteEmail(vm, input.message ?? null) };
+  });
+}
+
+/** Shared tail of a send: only the call that created the event sends; the outcome is always recorded. */
+async function deliver(
+  db: Db,
+  req: { event_id: string; created: boolean; status: string } | undefined,
+  input: SendInvoiceInput,
+  provider: EmailProvider,
+  finishRpc: "finish_invoice_send" | "finish_quote_send",
+  prepare: () => Promise<{ vm: InvoiceViewModel; pdf: Buffer; content: { subject: string; text: string; html: string } }>,
+): Promise<SendResult> {
   if (!req) throw new ServiceError("conflict", "Could not start the send.");
   if (!req.created) return { event_id: req.event_id, status: req.status as SendResult["status"], duplicate: true };
 
   let outcome: { ok: true; id: string } | { ok: false; error: string };
   try {
-    const { vm, pdf } = await buildInvoicePdf(db, invoiceId);
-    const content = renderInvoiceEmail(vm, input.message ?? null);
+    const { vm, pdf, content } = await prepare();
     const sent = await provider.send({
       from: { name: vm.seller.name, address: getFromAddress() },
       to: input.recipient_email,
@@ -80,7 +119,7 @@ export async function sendInvoice(
     if (!(e instanceof EmailSendError)) console.error("[send] failed", e instanceof Error ? e.name : "unknown");
   }
 
-  const { error: finishError } = await db.rpc("finish_invoice_send", {
+  const { error: finishError } = await db.rpc(finishRpc, {
     p_event_id: req.event_id,
     p_status: outcome.ok ? "accepted" : "failed",
     p_provider_message_id: outcome.ok ? outcome.id : undefined,
@@ -88,6 +127,26 @@ export async function sendInvoice(
   });
   throwDb(finishError);
   return { event_id: req.event_id, status: outcome.ok ? "accepted" : "failed", duplicate: false };
+}
+
+/** Builds the PDF for a finalised quote/estimate, through the caller's RLS-scoped client. */
+export async function buildQuotePdf(db: Db, id: string) {
+  const { quote, items } = await getQuote(db, id);
+  if (quote.status === "draft") throw new ServiceError("conflict", "Finalise the quote before creating a PDF.");
+  const vm = buildQuoteViewModel(quote, items);
+  const logo = await loadLogoForPdf(db, vm.seller.logoPath);
+  return { vm, quote, pdf: await renderInvoicePdf(vm, logo) };
+}
+
+export async function listQuoteEmailEvents(db: Db, quoteId: string): Promise<Tables<"quote_email_events">[]> {
+  const { data, error } = await db
+    .from("quote_email_events")
+    .select("*")
+    .eq("quote_id", quoteId)
+    .order("created_at", { ascending: false })
+    .limit(50);
+  throwDb(error);
+  return data ?? [];
 }
 
 export async function listEmailEvents(db: Db, invoiceId: string): Promise<EmailEvent[]> {

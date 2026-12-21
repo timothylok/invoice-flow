@@ -8,18 +8,20 @@ Migrations in `supabase/migrations/` (applied in order; local only so far).
 | `…02_invoice_engine` | `recalc_draft_totals`, `save_draft_invoice`, stricter `issue_invoice` (snapshots) |
 | `…03_payment_idempotency` | `payments.idempotency_key`, new `record_payment` signature |
 | `…04_dashboard_metrics` | `dashboard_metrics(p_from, p_to)` (SECURITY INVOKER) |
+| `20261222000001_quotes` | quotes/estimates: `quotes`, `quote_items`, `quote_email_events`, `quote_summaries`, quote RPCs; business `quote_prefix`, `next_quote_number`, `default_quote_validity_days` (14); shared email rate limit |
 
 ## Tables
-`profiles` (1:1 with auth user) · `businesses` (settings, GST, bank, next invoice number) · `customers` (archive, never hard-delete while invoiced) · `catalogue_items` · `invoices` · `invoice_items` · `payments` · `invoice_email_events`. View `invoice_summaries` adds `customer_name`, `outstanding_minor`, `display_status` (security_invoker).
+`profiles` (1:1 with auth user) · `businesses` (settings, GST, bank, next invoice number) · `customers` (archive, never hard-delete while invoiced) · `catalogue_items` · `invoices` · `invoice_items` · `payments` · `invoice_email_events`. View `invoice_summaries` adds `customer_name`, `outstanding_minor`, `display_status` (security_invoker). `quotes` (kind quote|estimate; status draft|issued|accepted|declined; `converted_invoice_id`) · `quote_items` · `quote_email_events`; view `quote_summaries` (display status incl. expired/converted).
 
 ## Key constraints
 - `unique (business_id, invoice_number)`; `total = subtotal − discount + tax`; `amount_paid ≤ total`; issued invoices must have a number.
 - Customers: `ON DELETE RESTRICT` from invoices.
 - `unique (invoice_id, idempotency_key)` on email events and payments.
-- Triggers freeze issued invoices and their items.
+- Triggers freeze issued invoices and their items, and finalised quotes and their items.
+- `unique (business_id, quote_number)`; `converted_invoice_id` unique, only on accepted quotes (`ON DELETE SET NULL`: deleting the draft invoice allows converting again).
 
 ## Functions (all `search_path = ''`, ownership-checked, not executable by `anon`)
-`save_draft_invoice` (caller rights) · `issue_invoice` · `cancel_invoice` (refused if payments exist) · `record_payment` · `request_invoice_send` / `finish_invoice_send` (20 sends/business/hour) · `dashboard_metrics`.
+`save_draft_invoice` (caller rights) · `issue_invoice` · `cancel_invoice` (refused if payments exist) · `record_payment` · `request_invoice_send` / `finish_invoice_send` (20 sends/business/hour) · `dashboard_metrics` · `save_draft_quote` (caller rights) · `issue_quote` · `decide_quote` · `convert_quote_to_invoice` (idempotent) · `request_quote_send` / `finish_quote_send`. The 20 sends/hour limit counts invoice and quote emails together.
 
 ## Storage
 Private bucket `business-logos`, path `{business_id}/logo`; PNG/JPEG/WebP only (checked by magic bytes), ≤ 1 MB; policies tie access to the owner.

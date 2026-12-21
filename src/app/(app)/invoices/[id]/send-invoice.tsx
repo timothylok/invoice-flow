@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { sendInvoiceAction } from "../actions";
+import { sendInvoiceAction, type SendInvoiceResult } from "../actions";
 
 /** crypto.randomUUID needs a secure context; fall back so plain-http LAN testing still works. */
 function newKey(): string {
@@ -19,7 +19,26 @@ function newKey(): string {
 
 type Step = "form" | "confirm" | "done";
 
-export function SendInvoice({ invoiceId, invoiceNumber, defaultEmail, amountDue, mode }: { invoiceId: string; invoiceNumber: string; defaultEmail: string; amountDue: string; mode: "ready" | "disabled" }) {
+/** Also used for quotes: pass `docLabel`, `summary` and the quote's `sendAction`. */
+export function SendInvoice({
+  invoiceId,
+  invoiceNumber,
+  defaultEmail,
+  amountDue,
+  mode,
+  docLabel = "invoice",
+  summary,
+  sendAction = sendInvoiceAction,
+}: {
+  invoiceId: string;
+  invoiceNumber: string;
+  defaultEmail: string;
+  amountDue: string;
+  mode: "ready" | "disabled";
+  docLabel?: string;
+  summary?: string;
+  sendAction?: (id: string, payload: unknown) => Promise<SendInvoiceResult>;
+}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<Step>("form");
@@ -66,7 +85,7 @@ export function SendInvoice({ invoiceId, invoiceNumber, defaultEmail, amountDue,
     setError(null);
     start(async () => {
       try {
-        const r = await sendInvoiceAction(invoiceId, { recipient_email: email, message, idempotency_key: key });
+        const r = await sendAction(invoiceId, { recipient_email: email, message, idempotency_key: key });
         if (r.ok) {
           setStep("done");
           router.refresh();
@@ -95,7 +114,7 @@ export function SendInvoice({ invoiceId, invoiceNumber, defaultEmail, amountDue,
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Send {invoiceNumber}</DialogTitle>
-          <DialogDescription>The invoice goes as a PDF attachment. Replies go to your business email.</DialogDescription>
+          <DialogDescription>The {docLabel} goes as a PDF attachment. Replies go to your business email.</DialogDescription>
         </DialogHeader>
 
         {step === "form" ? (
@@ -122,7 +141,7 @@ export function SendInvoice({ invoiceId, invoiceNumber, defaultEmail, amountDue,
         {step === "confirm" ? (
           <div className="space-y-4">
             <p className="text-sm">
-              Send invoice <strong>{invoiceNumber}</strong> ({amountDue} due) to <strong className="break-all">{email}</strong>?
+              Send {docLabel} <strong>{invoiceNumber}</strong> ({summary ?? `${amountDue} due`}) to <strong className="break-all">{email}</strong>?
             </p>
             {error ? (
               <p role="alert" className="text-sm text-destructive">
@@ -134,7 +153,7 @@ export function SendInvoice({ invoiceId, invoiceNumber, defaultEmail, amountDue,
                 Back
               </Button>
               <SubmitButton type="button" pending={pending} onClick={send}>
-                Send invoice
+                Send {docLabel}
               </SubmitButton>
             </DialogFooter>
           </div>

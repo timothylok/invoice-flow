@@ -30,3 +30,34 @@ export function renderInvoiceEmail(vm: InvoiceViewModel, personalMessage: string
     `<p>Thanks,<br>${escapeHtml(vm.seller.name)}</p></div>`;
   return { subject, text, html };
 }
+
+/** Quote/estimate email: same escaping rules as invoices; no payment request. */
+export function renderQuoteEmail(vm: InvoiceViewModel, personalMessage: string | null) {
+  const seller = cleanHeaderText(vm.seller.name);
+  const doc = vm.title.toLowerCase();
+  const total = vm.totals.find((t) => t.key === "total")?.value ?? "";
+  const subject = `${vm.title} ${vm.number ?? ""} from ${seller}`.replace(/\s+/g, " ").trim();
+  const lines = [
+    `Hi ${vm.buyer.name},`,
+    "",
+    ...(personalMessage ? [personalMessage.trim(), ""] : []),
+    `Please find ${doc} ${vm.number ?? ""} attached.`,
+    `Total: ${total}`,
+    `Valid until: ${vm.dueDate}`,
+    "",
+    `Reply to this email to accept or ask questions.`,
+    "",
+    `Thanks,`,
+    vm.seller.name,
+  ];
+  const text = lines.join("\n");
+  const html =
+    `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1c1917">` +
+    `<p>Hi ${escapeHtml(vm.buyer.name)},</p>` +
+    (personalMessage ? `<p style="white-space:pre-line">${escapeHtml(personalMessage.trim())}</p>` : "") +
+    `<p>Please find ${escapeHtml(doc)} <strong>${escapeHtml(vm.number ?? "")}</strong> attached.</p>` +
+    `<p>Total: <strong>${escapeHtml(total)}</strong><br>Valid until: ${escapeHtml(vm.dueDate)}</p>` +
+    `<p>Reply to this email to accept or ask questions.</p>` +
+    `<p>Thanks,<br>${escapeHtml(vm.seller.name)}</p></div>`;
+  return { subject, text, html };
+}

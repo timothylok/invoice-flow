@@ -40,7 +40,7 @@ const s = StyleSheet.create({
 
 export function InvoicePdf({ vm, logo }: { vm: InvoiceViewModel; logo?: { data: Buffer; format: "png" | "jpg" } | null }) {
   return (
-    <Document title={vm.number ? `Invoice ${vm.number}` : "Invoice"} author={vm.seller.name} creator="InvoiceFlow" producer="InvoiceFlow">
+    <Document title={vm.number ? `${vm.title} ${vm.number}` : vm.title} author={vm.seller.name} creator="InvoiceFlow" producer="InvoiceFlow">
       <Page size="A4" style={s.page}>
         <View style={s.row}>
           <View style={{ width: 280 }}>
@@ -55,7 +55,7 @@ export function InvoicePdf({ vm, logo }: { vm: InvoiceViewModel; logo?: { data: 
             {vm.seller.gstNumber ? <Text style={{ marginTop: 4 }}>GST number: {vm.seller.gstNumber}</Text> : null}
           </View>
           <View>
-            <Text style={s.title}>Invoice</Text>
+            <Text style={s.title}>{vm.title}</Text>
             {vm.number ? <Text style={{ textAlign: "right", fontSize: 12 }}>{vm.number}</Text> : null}
             {vm.cancelled ? <Text style={s.cancelled}>CANCELLED</Text> : null}
           </View>
@@ -63,7 +63,7 @@ export function InvoicePdf({ vm, logo }: { vm: InvoiceViewModel; logo?: { data: 
 
         <View style={[s.row, s.block]}>
           <View style={{ maxWidth: 280 }}>
-            <Text style={s.label}>Bill to</Text>
+            <Text style={s.label}>{vm.partyLabel}</Text>
             <Text>{vm.buyer.name}</Text>
             {vm.buyer.companyName ? <Text>{vm.buyer.companyName}</Text> : null}
             {vm.buyer.address ? <Text style={s.muted}>{vm.buyer.address}</Text> : null}
@@ -71,11 +71,11 @@ export function InvoicePdf({ vm, logo }: { vm: InvoiceViewModel; logo?: { data: 
           </View>
           <View style={{ width: 170 }}>
             <View style={s.totalRow}>
-              <Text style={s.muted}>Issue date</Text>
+              <Text style={s.muted}>{vm.issueLabel}</Text>
               <Text>{vm.issueDate}</Text>
             </View>
             <View style={s.totalRow}>
-              <Text style={s.muted}>Due date</Text>
+              <Text style={s.muted}>{vm.dueLabel}</Text>
               <Text>{vm.dueDate}</Text>
             </View>
           </View>
@@ -103,10 +103,12 @@ export function InvoicePdf({ vm, logo }: { vm: InvoiceViewModel; logo?: { data: 
               <Text>{t.value}</Text>
             </View>
           ))}
-          <View style={[s.totalRow, s.due]}>
-            <Text>Amount due</Text>
-            <Text>{vm.amountDue}</Text>
-          </View>
+          {vm.amountDueLabel ? (
+            <View style={[s.totalRow, s.due]}>
+              <Text>{vm.amountDueLabel}</Text>
+              <Text>{vm.amountDue}</Text>
+            </View>
+          ) : null}
         </View>
 
         {vm.bank || vm.paymentInstructions ? (
@@ -118,6 +120,12 @@ export function InvoicePdf({ vm, logo }: { vm: InvoiceViewModel; logo?: { data: 
               </Text>
             ) : null}
             {vm.paymentInstructions ? <Text style={s.muted}>{vm.paymentInstructions}</Text> : null}
+          </View>
+        ) : null}
+        {vm.terms ? (
+          <View style={s.block} wrap={false}>
+            <Text style={s.label}>Terms</Text>
+            <Text style={s.muted}>{vm.terms}</Text>
           </View>
         ) : null}
         {vm.notes ? (

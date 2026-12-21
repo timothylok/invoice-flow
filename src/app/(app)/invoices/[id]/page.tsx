@@ -42,7 +42,7 @@ async function Content({ params, searchParams }: { params: PageProps<"/invoices/
   }
   const { invoice: inv, items } = detail;
   const sp = await searchParams;
-  const notice = sp.issued ? "Invoice issued." : sp.saved ? "Draft saved." : sp.cancelled ? "Invoice cancelled." : null;
+  const notice = sp.issued ? "Invoice issued." : sp.saved ? "Draft saved." : sp.cancelled ? "Invoice cancelled." : sp.from_quote ? "Draft invoice created from the accepted quote. Check it, add any variations, then issue it." : null;
   const draft = inv.lifecycle_status === "draft";
   const cust = (inv.customer_snapshot as Snap) ?? null;
   const biz = (inv.business_snapshot as Snap) ?? null;

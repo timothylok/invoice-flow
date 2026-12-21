@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "businesses": {
                   Row: {
-                    "address": string | null,"bank_account_name": string | null,"bank_account_number": string | null,"contact_person": string | null,"created_at": string,"currency": string,"default_payment_terms": number,"email": string | null,"gst_number": string | null,"gst_rate_bp": number,"gst_registered": boolean,"id": string,"invoice_prefix": string,"logo_path": string | null,"name": string,"next_invoice_number": number,"owner_id": string,"payment_instructions": string | null,"phone": string | null,"updated_at": string,"website": string | null
+                    "address": string | null,"bank_account_name": string | null,"bank_account_number": string | null,"contact_person": string | null,"created_at": string,"currency": string,"default_payment_terms": number,"default_quote_validity_days": number,"email": string | null,"gst_number": string | null,"gst_rate_bp": number,"gst_registered": boolean,"id": string,"invoice_prefix": string,"logo_path": string | null,"name": string,"next_invoice_number": number,"next_quote_number": number,"owner_id": string,"payment_instructions": string | null,"phone": string | null,"quote_prefix": string,"updated_at": string,"website": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"bank_account_name"?: string | null,"bank_account_number"?: string | null,"contact_person"?: string | null,"created_at"?: string,"currency"?: string,"default_payment_terms"?: number,"email"?: string | null,"gst_number"?: string | null,"gst_rate_bp"?: number,"gst_registered"?: boolean,"id"?: string,"invoice_prefix"?: string,"logo_path"?: string | null,"name": string,"next_invoice_number"?: number,"owner_id": string,"payment_instructions"?: string | null,"phone"?: string | null,"updated_at"?: string,"website"?: string | null
+                    "address"?: string | null,"bank_account_name"?: string | null,"bank_account_number"?: string | null,"contact_person"?: string | null,"created_at"?: string,"currency"?: string,"default_payment_terms"?: number,"default_quote_validity_days"?: number,"email"?: string | null,"gst_number"?: string | null,"gst_rate_bp"?: number,"gst_registered"?: boolean,"id"?: string,"invoice_prefix"?: string,"logo_path"?: string | null,"name": string,"next_invoice_number"?: number,"next_quote_number"?: number,"owner_id": string,"payment_instructions"?: string | null,"phone"?: string | null,"quote_prefix"?: string,"updated_at"?: string,"website"?: string | null
                   }
                   Update: {
-                    "address"?: string | null,"bank_account_name"?: string | null,"bank_account_number"?: string | null,"contact_person"?: string | null,"created_at"?: string,"currency"?: string,"default_payment_terms"?: number,"email"?: string | null,"gst_number"?: string | null,"gst_rate_bp"?: number,"gst_registered"?: boolean,"id"?: string,"invoice_prefix"?: string,"logo_path"?: string | null,"name"?: string,"next_invoice_number"?: number,"owner_id"?: string,"payment_instructions"?: string | null,"phone"?: string | null,"updated_at"?: string,"website"?: string | null
+                    "address"?: string | null,"bank_account_name"?: string | null,"bank_account_number"?: string | null,"contact_person"?: string | null,"created_at"?: string,"currency"?: string,"default_payment_terms"?: number,"default_quote_validity_days"?: number,"email"?: string | null,"gst_number"?: string | null,"gst_rate_bp"?: number,"gst_registered"?: boolean,"id"?: string,"invoice_prefix"?: string,"logo_path"?: string | null,"name"?: string,"next_invoice_number"?: number,"next_quote_number"?: number,"owner_id"?: string,"payment_instructions"?: string | null,"phone"?: string | null,"quote_prefix"?: string,"updated_at"?: string,"website"?: string | null
                   }
                   Relationships: [
                     {
@@ -189,6 +189,102 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"quote_email_events": {
+                  Row: {
+                    "business_id": string,"created_at": string,"error_message": string | null,"id": string,"idempotency_key": string,"message": string | null,"provider_message_id": string | null,"quote_id": string,"recipient_email": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "business_id": string,"created_at"?: string,"error_message"?: string | null,"id"?: string,"idempotency_key": string,"message"?: string | null,"provider_message_id"?: string | null,"quote_id": string,"recipient_email": string,"status"?: string
+                  }
+                  Update: {
+                    "business_id"?: string,"created_at"?: string,"error_message"?: string | null,"id"?: string,"idempotency_key"?: string,"message"?: string | null,"provider_message_id"?: string | null,"quote_id"?: string,"recipient_email"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "quote_email_events_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: false
+      referencedRelation: "businesses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "quote_email_events_quote_id_fkey"
+      columns: ["quote_id"]
+isOneToOne: false
+      referencedRelation: "quote_summaries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "quote_email_events_quote_id_fkey"
+      columns: ["quote_id"]
+isOneToOne: false
+      referencedRelation: "quotes"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"quote_items": {
+                  Row: {
+                    "description": string,"id": string,"line_total_minor": number,"quantity": number,"quote_id": string,"sort_order": number,"unit_price_minor": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "description": string,"id"?: string,"line_total_minor"?: number,"quantity": number,"quote_id": string,"sort_order"?: number,"unit_price_minor": number
+                  }
+                  Update: {
+                    "description"?: string,"id"?: string,"line_total_minor"?: number,"quantity"?: number,"quote_id"?: string,"sort_order"?: number,"unit_price_minor"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "quote_items_quote_id_fkey"
+      columns: ["quote_id"]
+isOneToOne: false
+      referencedRelation: "quote_summaries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "quote_items_quote_id_fkey"
+      columns: ["quote_id"]
+isOneToOne: false
+      referencedRelation: "quotes"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"quotes": {
+                  Row: {
+                    "business_id": string,"business_snapshot": Json | null,"converted_invoice_id": string | null,"created_at": string,"currency": string,"customer_id": string,"customer_snapshot": Json | null,"decided_at": string | null,"delivery_status": string,"discount_bp": number,"discount_minor": number,"expiry_date": string,"gst_registered": boolean,"id": string,"issue_date": string,"issued_at": string | null,"kind": string,"notes": string | null,"quote_number": string | null,"status": string,"subtotal_minor": number,"tax_minor": number,"tax_rate_bp": number,"total_minor": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "business_id": string,"business_snapshot"?: Json | null,"converted_invoice_id"?: string | null,"created_at"?: string,"currency"?: string,"customer_id": string,"customer_snapshot"?: Json | null,"decided_at"?: string | null,"delivery_status"?: string,"discount_bp"?: number,"discount_minor"?: number,"expiry_date"?: string,"gst_registered"?: boolean,"id"?: string,"issue_date"?: string,"issued_at"?: string | null,"kind"?: string,"notes"?: string | null,"quote_number"?: string | null,"status"?: string,"subtotal_minor"?: number,"tax_minor"?: number,"tax_rate_bp"?: number,"total_minor"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "business_id"?: string,"business_snapshot"?: Json | null,"converted_invoice_id"?: string | null,"created_at"?: string,"currency"?: string,"customer_id"?: string,"customer_snapshot"?: Json | null,"decided_at"?: string | null,"delivery_status"?: string,"discount_bp"?: number,"discount_minor"?: number,"expiry_date"?: string,"gst_registered"?: boolean,"id"?: string,"issue_date"?: string,"issued_at"?: string | null,"kind"?: string,"notes"?: string | null,"quote_number"?: string | null,"status"?: string,"subtotal_minor"?: number,"tax_minor"?: number,"tax_rate_bp"?: number,"total_minor"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "quotes_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: false
+      referencedRelation: "businesses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "quotes_converted_invoice_id_fkey"
+      columns: ["converted_invoice_id"]
+isOneToOne: true
+      referencedRelation: "invoice_summaries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "quotes_converted_invoice_id_fkey"
+      columns: ["converted_invoice_id"]
+isOneToOne: true
+      referencedRelation: "invoices"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "quotes_customer_id_fkey"
+      columns: ["customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -206,6 +302,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "invoices_customer_id_fkey"
+      columns: ["customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"quote_summaries": {
+                  Row: {
+                    "business_id": string,"business_snapshot": Json | null,"converted_invoice_id": string | null,"created_at": string,"currency": string,"customer_id": string,"customer_name": string,"customer_snapshot": Json | null,"decided_at": string | null,"delivery_status": string,"discount_bp": number,"discount_minor": number,"display_status": string | null,"expiry_date": string,"gst_registered": boolean,"id": string,"issue_date": string,"issued_at": string | null,"kind": string,"notes": string | null,"quote_number": string | null,"status": string,"subtotal_minor": number,"tax_minor": number,"tax_rate_bp": number,"total_minor": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "quotes_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: false
+      referencedRelation: "businesses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "quotes_converted_invoice_id_fkey"
+      columns: ["converted_invoice_id"]
+isOneToOne: true
+      referencedRelation: "invoice_summaries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "quotes_converted_invoice_id_fkey"
+      columns: ["converted_invoice_id"]
+isOneToOne: true
+      referencedRelation: "invoices"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "quotes_customer_id_fkey"
       columns: ["customer_id"]
 isOneToOne: false
       referencedRelation: "customers"
@@ -249,12 +377,83 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"convert_quote_to_invoice":
+{ Args: { "p_quote_id": string }; Returns: {
+              "amount_paid_minor": number,
+"business_id": string,
+"business_snapshot": Json | null,
+"cancelled_at": string | null,
+"created_at": string,
+"currency": string,
+"customer_id": string,
+"customer_snapshot": Json | null,
+"delivery_status": string,
+"discount_bp": number,
+"discount_minor": number,
+"due_date": string,
+"gst_registered": boolean,
+"id": string,
+"invoice_number": string | null,
+"issue_date": string,
+"issued_at": string | null,
+"lifecycle_status": string,
+"notes": string | null,
+"payment_instructions": string | null,
+"subtotal_minor": number,
+"tax_minor": number,
+"tax_rate_bp": number,
+"total_minor": number,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "invoices"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "dashboard_metrics":
 { Args: { "p_from"?: string,"p_to"?: string }; Returns: {
               "invoiced_count": number,"invoiced_minor": number,"outstanding_count": number,"outstanding_minor": number,"overdue_count": number,"overdue_minor": number,"received_minor": number
             }[]
                            },
+"decide_quote":
+{ Args: { "p_decision": string,"p_quote_id": string }; Returns: {
+              "business_id": string,
+"business_snapshot": Json | null,
+"converted_invoice_id": string | null,
+"created_at": string,
+"currency": string,
+"customer_id": string,
+"customer_snapshot": Json | null,
+"decided_at": string | null,
+"delivery_status": string,
+"discount_bp": number,
+"discount_minor": number,
+"expiry_date": string,
+"gst_registered": boolean,
+"id": string,
+"issue_date": string,
+"issued_at": string | null,
+"kind": string,
+"notes": string | null,
+"quote_number": string | null,
+"status": string,
+"subtotal_minor": number,
+"tax_minor": number,
+"tax_rate_bp": number,
+"total_minor": number,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "quotes"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "finish_invoice_send":
+{ Args: { "p_error"?: string,"p_event_id": string,"p_provider_message_id"?: string,"p_status": string }; Returns: undefined
+                           },
+"finish_quote_send":
 { Args: { "p_error"?: string,"p_event_id": string,"p_provider_message_id"?: string,"p_status": string }; Returns: undefined
                            },
 "is_business_owner":
@@ -262,6 +461,9 @@ isOneToOne: false
                            },
 "is_invoice_owner":
 { Args: { "p_invoice_id": string }; Returns: boolean
+                           },
+"is_quote_owner":
+{ Args: { "p_quote_id": string }; Returns: boolean
                            },
 "issue_invoice":
 { Args: { "p_invoice_id": string }; Returns: {
@@ -297,14 +499,54 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"issue_quote":
+{ Args: { "p_quote_id": string }; Returns: {
+              "business_id": string,
+"business_snapshot": Json | null,
+"converted_invoice_id": string | null,
+"created_at": string,
+"currency": string,
+"customer_id": string,
+"customer_snapshot": Json | null,
+"decided_at": string | null,
+"delivery_status": string,
+"discount_bp": number,
+"discount_minor": number,
+"expiry_date": string,
+"gst_registered": boolean,
+"id": string,
+"issue_date": string,
+"issued_at": string | null,
+"kind": string,
+"notes": string | null,
+"quote_number": string | null,
+"status": string,
+"subtotal_minor": number,
+"tax_minor": number,
+"tax_rate_bp": number,
+"total_minor": number,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "quotes"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "logo_path_owner":
 { Args: { "p_name": string }; Returns: boolean
                            },
 "nz_today":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"recalc_draft_quote_totals":
+{ Args: { "p_quote_id": string }; Returns: undefined
+                           },
 "recalc_draft_totals":
 { Args: { "p_invoice_id": string }; Returns: undefined
+                           },
+"recent_email_count":
+{ Args: { "p_business_id": string }; Returns: number
                            },
 "record_payment":
 { Args: { "p_amount_minor": number,"p_idempotency_key"?: string,"p_invoice_id": string,"p_notes"?: string,"p_payment_date": string,"p_payment_method": string,"p_reference"?: string }; Returns: {
@@ -326,6 +568,11 @@ isOneToOne: false
       } },
 "request_invoice_send":
 { Args: { "p_idempotency_key": string,"p_invoice_id": string,"p_message"?: string,"p_recipient": string }; Returns: {
+              "created": boolean,"event_id": string,"status": string
+            }[]
+                           },
+"request_quote_send":
+{ Args: { "p_idempotency_key": string,"p_message"?: string,"p_quote_id": string,"p_recipient": string }; Returns: {
               "created": boolean,"event_id": string,"status": string
             }[]
                            },
@@ -363,6 +610,40 @@ isOneToOne: false
                           SetofOptions: {
         from: "*"
         to: "invoices"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"save_draft_quote":
+{ Args: { "p_customer_id": string,"p_discount_bp": number,"p_expiry_date": string,"p_issue_date": string,"p_items": Json,"p_kind": string,"p_notes": string,"p_quote_id": string }; Returns: {
+              "business_id": string,
+"business_snapshot": Json | null,
+"converted_invoice_id": string | null,
+"created_at": string,
+"currency": string,
+"customer_id": string,
+"customer_snapshot": Json | null,
+"decided_at": string | null,
+"delivery_status": string,
+"discount_bp": number,
+"discount_minor": number,
+"expiry_date": string,
+"gst_registered": boolean,
+"id": string,
+"issue_date": string,
+"issued_at": string | null,
+"kind": string,
+"notes": string | null,
+"quote_number": string | null,
+"status": string,
+"subtotal_minor": number,
+"tax_minor": number,
+"tax_rate_bp": number,
+"total_minor": number,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "quotes"
         isOneToOne: true
         isSetofReturn: false
       } }

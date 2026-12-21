@@ -32,6 +32,14 @@ const text = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : nul
 export type TotalRow = { key: string; label: string; value: string; emphasis?: boolean; muted?: boolean };
 
 export type InvoiceViewModel = {
+  /** Document heading and labels: lets quotes/estimates share the PDF and detail layout. */
+  title: string;
+  issueLabel: string;
+  dueLabel: string;
+  partyLabel: string;
+  /** Null hides the "Amount due" line (quotes don't ask for payment). */
+  amountDueLabel: string | null;
+  terms: string | null;
   number: string | null;
   cancelled: boolean;
   issueDate: string;
@@ -79,6 +87,12 @@ export function buildInvoiceViewModel(inv: ViewModelInvoice, items: ViewModelIte
   const accountNumber = text(biz.bank_account_number);
 
   return {
+    title: "Invoice",
+    issueLabel: "Issue date",
+    dueLabel: "Due date",
+    partyLabel: "Bill to",
+    amountDueLabel: "Amount due",
+    terms: null,
     number: inv.invoice_number,
     cancelled,
     issueDate: formatDate(inv.issue_date),

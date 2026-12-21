@@ -83,6 +83,16 @@ export function InvoicingSettingsForm({ business }: { business: Business }) {
         />
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
+        <Field label="Quote number prefix" name="quote_prefix" defaultValue={fieldValue(state, "quote_prefix", business.quote_prefix)} hint="e.g. QU- gives QU-000001" error={e.quote_prefix} />
+        <Field
+          label="Quotes valid for (days)"
+          name="default_quote_validity_days"
+          inputMode="numeric"
+          defaultValue={fieldValue(state, "default_quote_validity_days", String(business.default_quote_validity_days))}
+          error={e.default_quote_validity_days}
+        />
+      </div>
+      <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Bank account name" name="bank_account_name" defaultValue={fieldValue(state, "bank_account_name", business.bank_account_name)} error={e.bank_account_name} />
         <Field
           label="Bank account number"

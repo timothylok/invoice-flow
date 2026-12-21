@@ -54,6 +54,16 @@ const invoicingShape = {
     .int("Enter a whole number of days.")
     .min(0, "Terms cannot be negative.")
     .max(365, "Terms cannot exceed 365 days."),
+  quote_prefix: z
+    .string()
+    .trim()
+    .max(10, "Use 10 characters or fewer.")
+    .regex(/^[A-Za-z0-9\-_/]*$/, "Use letters, numbers, - _ or / only."),
+  default_quote_validity_days: z
+    .number("Enter a whole number of days.")
+    .int("Enter a whole number of days.")
+    .min(1, "Quotes must be valid for at least 1 day.")
+    .max(365, "Validity cannot exceed 365 days."),
 };
 
 function gstNumberRule<T extends { gst_registered?: boolean; gst_number?: string | null }>(v: T, ctx: z.RefinementCtx) {

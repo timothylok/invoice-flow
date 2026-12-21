@@ -58,9 +58,14 @@ async function Content({ searchParams }: { searchParams: PageProps<"/dashboard">
       <PageHeader
         title={`Welcome, ${business?.name ?? "there"}`}
         actions={
-          <Link href="/invoices/new" className={buttonVariants()}>
-            <Plus aria-hidden /> New invoice
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/quotes/new" className={buttonVariants({ variant: "outline" })}>
+              <Plus aria-hidden /> New quote
+            </Link>
+            <Link href="/invoices/new" className={buttonVariants()}>
+              <Plus aria-hidden /> New invoice
+            </Link>
+          </div>
         }
       />
 

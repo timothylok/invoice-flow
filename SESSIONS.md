@@ -36,3 +36,6 @@
 ## 2026-12-22
 - Added Timeburner Bold (freeware, from Tim's zip) as PDF bold weight for fixed labels/amounts only; it lacks macron glyphs so user-entered names stay Geist.
 - Verified: verify (124 unit, build) + api-send integration pass; rendered PDF checked. Dev server on :3100 (3000 was taken by another process).
+- Added quotes/estimates (Tim approved design): migration 20261222000001_quotes (quotes, quote_items, quote_email_events, RPCs, shared email limit), /quotes UI (shared editor/PDF/send dialog), /api/v1/quotes routes, settings for quote prefix + validity (14 days), accepted quote -> draft invoice (idempotent). Fixed outline link buttons losing their border (buttonVariants now merges classes).
+- Verified: verify (131 unit, build), 155 integration, 99 E2E (3 widths); PDF + 320px screens checked.
+- Next: Tim to try quotes on the dev server; client online acceptance, deposits/progress invoices not built.

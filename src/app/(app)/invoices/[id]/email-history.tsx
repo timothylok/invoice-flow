@@ -9,7 +9,7 @@ const LABEL: Record<string, string> = {
 const when = (iso: string) =>
   new Intl.DateTimeFormat("en-NZ", { timeZone: "Pacific/Auckland", dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
 
-export function EmailHistory({ events }: { events: EmailEvent[] }) {
+export function EmailHistory({ events }: { events: Pick<EmailEvent, "id" | "recipient_email" | "status" | "created_at" | "error_message">[] }) {
   return (
     <section aria-label="Email history" className="text-sm">
       <h2 className="mb-2 font-medium">Email history</h2>

@@ -22,6 +22,7 @@ export async function loadEditorData(db: Db, opts: { keepCustomerId?: string } =
     business,
     today,
     defaultDue: addDays(today, business.default_payment_terms),
+    defaultExpiry: addDays(today, business.default_quote_validity_days),
     customers: rows.map((c) => ({ id: c.id, name: c.name, company_name: c.company_name, email: c.email, phone: c.phone, billing_address: c.billing_address })),
     items: items.rows.map((i) => ({ id: i.id, name: i.name, description: i.description, unit_price_minor: i.unit_price_minor })),
     gst: { registered: business.gst_registered, rateBp: business.gst_rate_bp },

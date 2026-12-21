@@ -68,6 +68,16 @@ const DB_ERRORS: Record<string, { code: ApiErrorCode; message: string }> = {
   payment_amount_invalid: { code: "validation_failed", message: "Enter a payment amount greater than zero." },
   payment_date_invalid: { code: "validation_failed", message: "The payment date cannot be in the future." },
   rate_limited: { code: "rate_limited", message: "Too many emails sent recently. Try again later." },
+  quote_not_found: { code: "not_found", message: "Quote not found." },
+  quote_not_draft: { code: "conflict", message: "Only draft quotes can be edited or finalised." },
+  quote_locked: { code: "conflict", message: "Finalised quotes cannot be edited." },
+  quote_has_no_items: { code: "validation_failed", message: "Add at least one line item." },
+  quote_total_not_positive: { code: "validation_failed", message: "The quote total must be greater than zero." },
+  quote_not_issued: { code: "conflict", message: "Finalise the quote before sending it." },
+  quote_not_open: { code: "conflict", message: "This quote has already been answered." },
+  quote_expired: { code: "conflict", message: "This quote has expired. Copy it to a new quote with fresh dates." },
+  quote_not_accepted: { code: "conflict", message: "Only an accepted quote can be turned into an invoice." },
+  decision_invalid: { code: "validation_failed", message: "Choose accepted or declined." },
 };
 
 /** Friendly text for one of our stable SQL error messages, or null if it is not one. */

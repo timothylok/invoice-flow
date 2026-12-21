@@ -5,6 +5,7 @@ import { Plus, Search } from "lucide-react";
 import { StatusBadge, statusLabel, type DisplayStatus } from "@/components/invoices/status-badge";
 import { EmptyState, PageHeader } from "@/components/layout/page-header";
 import { Pagination } from "@/components/layout/pagination";
+import { DocSwitch } from "@/components/layout/doc-switch";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -163,6 +164,7 @@ export default function InvoicesPage(props: PageProps<"/invoices">) {
           </Link>
         }
       />
+      <DocSwitch active="invoices" />
       <Suspense fallback={<Skeleton className="h-64 w-full" />}>
         <List searchParams={props.searchParams} />
       </Suspense>

@@ -8,12 +8,13 @@
 
 ## Product
 - **No payment reversal.** A wrongly recorded payment can't be removed, and an invoice with payments can't be cancelled.
-- Single user per business; no staff roles, no multi-currency conversion, no recurring invoices, quotes, reminders, or online card payments.
+- Single user per business; no staff roles, no multi-currency conversion, no recurring invoices, reminders, or online card payments.
 - Customer picker and item picker show up to 100 entries.
 - Display status "Sent" means the email service accepted the message, not that it was delivered. No bounce/delivery webhooks.
 - A crash between recording a send and recording its outcome leaves it "In progress"; the user sends again with a new key.
 - Logos in WebP upload fine but are omitted from PDFs (react-pdf supports PNG/JPEG only).
 - Logo upload is web-only (no REST endpoint).
+- Quotes: the tradie marks accepted/declined; clients can't accept online. Quote/estimate wording on the PDF ("fixed price" / "not a fixed price") is plain-language, not legal advice. No deposits or progress invoicing; converting copies the whole quote into one draft invoice. A finalised quote can't be edited: copy it to a new one. Quote numbers are gap-free per business but deleted drafts never had one.
 
 ## Operations
 - Not deployed; cloud setup, domain, email verification and backups are the owner's to do. Vercel Hobby commercial-use terms unverified.
