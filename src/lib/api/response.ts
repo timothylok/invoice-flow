@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
+import { DbError, ServiceError } from "@/services/errors";
 
 export type ApiErrorCode =
   | "unauthorized"
@@ -70,5 +71,14 @@ export function fromDbError(err: { message: string; code?: string }) {
   if (err.code === "23503") return fail("conflict", "This record is referenced by other records.");
   if (err.code === "23505") return fail("conflict", "A record with these details already exists.");
   console.error("[api] unexpected database error", { code: err.code });
+  return fail("internal", "Something went wrong.");
+}
+
+/** Maps anything a service or handler can throw to the API envelope. Unknown errors become a generic 500. */
+export function fromError(e: unknown) {
+  if (e instanceof ServiceError) return fail(e.code, e.message, e.fieldErrors);
+  if (e instanceof DbError) return fromDbError(e);
+  if (e instanceof ZodError) return validationFailed(e);
+  console.error("[api] unhandled error", e instanceof Error ? e.name : "unknown");
   return fail("internal", "Something went wrong.");
 }

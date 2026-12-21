@@ -2,11 +2,14 @@ import "server-only";
 import { createClient as createSupabaseClient, type SupabaseClient } from "@supabase/supabase-js";
 import { createClient as createCookieClient } from "@/lib/supabase/server";
 import { supabaseEnv } from "@/lib/supabase/env";
-import { fail } from "./response";
+import type { Database } from "@/types/database";
+import { fail, fromError } from "./response";
+
+export type AppSupabase = SupabaseClient<Database>;
 
 export type AuthContext = {
   /** RLS-scoped client acting as the caller. Never the service/secret key. */
-  supabase: SupabaseClient;
+  supabase: AppSupabase;
   userId: string;
 };
 
@@ -23,7 +26,7 @@ export async function resolveAuth(request: Request): Promise<AuthContext | null>
     const match = /^Bearer\s+(\S+)$/i.exec(header);
     if (!match) return null;
     const { url, publishableKey } = supabaseEnv();
-    const supabase = createSupabaseClient(url, publishableKey, {
+    const supabase = createSupabaseClient<Database>(url, publishableKey, {
       global: { headers: { Authorization: `Bearer ${match[1]}` } },
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     });
@@ -48,8 +51,7 @@ export function withAuth<P = Record<string, never>>(handler: Handler<P>) {
     try {
       return await handler(request, auth, ctx);
     } catch (e) {
-      console.error("[api] unhandled error", e instanceof Error ? e.name : "unknown");
-      return fail("internal", "Something went wrong.");
+      return fromError(e);
     }
   };
 }

@@ -7,7 +7,7 @@ Build the InvoiceFlow MVP per the approved plan:
 ## Progress
 - [x] Phase 1 Foundation: Next 16.5.3 + Tailwind 4 + shadcn (base-nova, Base UI), Vitest 5, Playwright 1.66, app shell, `npm run verify`.
 - [x] Phase 2 DB + auth: migration, RLS, RPCs, auth pages, proxy.ts, withAuth (cookie or bearer). 59 integration + 30 E2E tests.
-- [ ] Phase 3 Business, customers, items
+- [x] Phase 3 Business settings + logo upload, customers CRUD/archive/search, catalogue items. REST: /api/v1/{business,customers,items}. 69 unit + 78 integration + 51 E2E.
 - [ ] Phase 4 Invoicing engine
 - [ ] Phase 5 PDF + email
 - [ ] Phase 6 Payments
@@ -32,7 +32,7 @@ Build the InvoiceFlow MVP per the approved plan:
 - None. Docker Desktop 4.103 installed by Claude at D:\Docker (WSL data root D:\DockerData; Tim asked for D drive). Start it before `supabase start` (CLI at D:\Docker\resources\bin). Note: Docker's WSL VM disk may still live under the D: data root only if the installer honoured it; verify if C: fills.
 
 ## Next steps
-- Phase 3: business settings + logo upload, customers CRUD, catalogue items.
+- Phase 4: invoicing engine (money calc in src/features/invoices/domain, create flow, list, detail). Must mirror SQL issue_invoice rounding; add a TS-vs-SQL parity test.
 - Local Supabase config is supabase/config.jsonc (CLI now uses JSONC, not config.toml). Started with `npx supabase start -x vector,logflare,imgproxy,edge-runtime`; realtime disabled. Experimental faster stack NOT enabled (CLI suggests it; ask Tim first).
 
 ## Phase 2 design notes
@@ -43,3 +43,14 @@ Build the InvoiceFlow MVP per the approved plan:
 - Display status lives in the `invoice_summaries` view; TS `deriveDisplayStatus` (Phase 4) must match it (order: cancelled, draft, paid, overdue, partially_paid, sent, issued).
 - E2E/integration tests leave test users in the local DB; `npx supabase db reset` wipes them.
 - Local Supabase is stopped when Docker stops; `npx supabase start -x vector,logflare,imgproxy,edge-runtime` restarts it (Docker CLI at D:\Docker\resources\bin must be on PATH).
+
+## Phase 3 lessons (apply to every form from here on)
+- **React 19 resets a form after EVERY action, including failed validation.** Forms must echo submitted non-secret values via `FormState.values` and use `fieldValue(state, key, saved)` for defaults, else users lose their typing. Never echo passwords.
+- Do not make checkboxes/inputs controlled inside action forms (reset desyncs them from state). Use `defaultChecked` + `onChange` only for show/hide.
+- Do not `key=` a form on `updated_at`: remounting drops the "saved" notice.
+- Services (`src/services/*`) hold the logic; server actions and `/api/v1` route handlers are thin and share zod schemas in `src/lib/validation`. Form field names equal DB column names (except `unit_price`->`unit_price_minor`, `gst_rate`->`gst_rate_bp`, renamed in `zodFieldErrors`).
+- Typed Supabase: `npm run db:types` regenerates `src/types/database.ts` after migrations.
+- E2E: the overflow check compares against the configured viewport (emulated phones widen innerWidth). Don't navigate right after clicking a server-action button; wait for its redirect/response. A "saved" notice with identical text is not proof a second save finished.
+- Search text goes through `ilikePattern` (strips filter syntax, escapes wildcards) before use in PostgREST `or()`.
+- GST number: format-only validation (8-9 digits); IRD checksum NOT verified (list in KNOWN_LIMITATIONS).
+- Logo: validated by magic bytes + 1 MB, stored at `{business_id}/logo` (no extension), private bucket, shown via 1-hour signed URL. next.config raises Server Action body limit to 2 MB for it.

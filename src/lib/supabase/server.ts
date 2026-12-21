@@ -1,13 +1,14 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
+import type { Database } from "@/types/database";
 import { supabaseEnv } from "./env";
 
 /** Cookie-bound, RLS-scoped client for Server Components, Server Actions and Route Handlers. */
 export async function createClient() {
   const { url, publishableKey } = supabaseEnv();
   const cookieStore = await cookies();
-  return createServerClient(url, publishableKey, {
+  return createServerClient<Database>(url, publishableKey, {
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll(toSet) {

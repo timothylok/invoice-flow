@@ -62,6 +62,9 @@ test("wrong password shows one generic error", async ({ page }) => {
   await signOut(page);
   await login(page, email, "wrong-password-1");
   await expect(page.locator("form [role=alert]")).toHaveText("Incorrect email or password.");
+  // The email stays; the password never does.
+  await expect(page.getByLabel("Email")).toHaveValue(email);
+  await expect(page.getByLabel("Password")).toHaveValue("");
   await login(page, "nobody@test.invoiceflow.local", "wrong-password-1");
   await expect(page.locator("form [role=alert]")).toHaveText("Incorrect email or password.");
 });
@@ -72,6 +75,18 @@ test("registration validates fields and rejects a duplicate email", async ({ pag
   await expect(page.getByText("Enter your name.")).toBeVisible();
   await expect(page.getByText("Enter your business name.")).toBeVisible();
   await expect(page.getByText("Enter a valid email address.")).toBeVisible();
+
+  await page.goto("/register");
+  await page.getByLabel("Your name").fill("Keep Me");
+  await page.getByLabel("Business name").fill("Keep Me Ltd");
+  await page.getByLabel("Email").fill("keep@test.invoiceflow.local");
+  await page.getByLabel("Password").fill("short");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByText("Use at least 8 characters.")).toBeVisible();
+  await expect(page.getByLabel("Your name")).toHaveValue("Keep Me");
+  await expect(page.getByLabel("Business name")).toHaveValue("Keep Me Ltd");
+  await expect(page.getByLabel("Email")).toHaveValue("keep@test.invoiceflow.local");
+  await expect(page.getByLabel("Password")).toHaveValue("");
 
   const email = newEmail();
   await register(page, email);

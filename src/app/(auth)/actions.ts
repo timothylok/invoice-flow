@@ -4,22 +4,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { safeNextPath } from "@/lib/auth/safe-redirect";
+import { echo, formStrings, zodFieldErrors as fieldErrors, type FormState } from "@/lib/forms";
 import { forgotSchema, loginSchema, registerSchema, resetSchema } from "@/lib/validation/auth";
-
-export type FormState = {
-  error?: string;
-  fieldErrors?: Record<string, string>;
-  notice?: string;
-};
-
-function fieldErrors(issues: { path: PropertyKey[]; message: string }[]): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const i of issues) {
-    const key = String(i.path[0] ?? "form");
-    out[key] ??= i.message;
-  }
-  return out;
-}
 
 async function appUrl(): Promise<string> {
   const configured = process.env.NEXT_PUBLIC_APP_URL;
@@ -31,28 +17,30 @@ async function appUrl(): Promise<string> {
 }
 
 export async function signIn(_prev: FormState, formData: FormData): Promise<FormState> {
+  const keep = echo(formStrings(formData), ["email"]);
   const parsed = loginSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
   });
-  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues) };
+  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues), values: keep };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   // One generic message: don't reveal whether the email exists.
-  if (error) return { error: "Incorrect email or password." };
+  if (error) return { error: "Incorrect email or password.", values: keep };
 
   redirect(safeNextPath(String(formData.get("next") ?? "")));
 }
 
 export async function signUp(_prev: FormState, formData: FormData): Promise<FormState> {
+  const keep = echo(formStrings(formData), ["fullName", "businessName", "email"]);
   const parsed = registerSchema.safeParse({
     fullName: formData.get("fullName"),
     businessName: formData.get("businessName"),
     email: formData.get("email"),
     password: formData.get("password"),
   });
-  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues) };
+  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues), values: keep };
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
@@ -64,8 +52,8 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
     },
   });
   if (error) {
-    if (error.code === "weak_password") return { fieldErrors: { password: "Choose a stronger password." } };
-    return { error: "We couldn't create your account. Please try again." };
+    if (error.code === "weak_password") return { fieldErrors: { password: "Choose a stronger password." }, values: keep };
+    return { error: "We couldn't create your account. Please try again.", values: keep };
   }
   // Email confirmation on: no session yet. Same message whether or not the address already exists.
   if (!data.session) {
@@ -76,7 +64,7 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
 
 export async function requestPasswordReset(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = forgotSchema.safeParse({ email: formData.get("email") });
-  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues) };
+  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues), values: echo(formStrings(formData), ["email"]) };
 
   const supabase = await createClient();
   await supabase.auth.resetPasswordForEmail(parsed.data.email, {

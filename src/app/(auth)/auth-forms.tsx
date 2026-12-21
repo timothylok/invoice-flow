@@ -5,7 +5,8 @@ import { useActionState } from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/form-field";
-import { requestPasswordReset, signIn, signUp, updatePassword, type FormState } from "./actions";
+import { fieldValue, type FormState } from "@/lib/forms";
+import { requestPasswordReset, signIn, signUp, updatePassword } from "./actions";
 
 const initial: FormState = {};
 
@@ -47,7 +48,7 @@ export function LoginForm({ next, linkError }: { next?: string; linkError?: bool
       ) : null}
       <Banner state={state} />
       <input type="hidden" name="next" value={next ?? ""} />
-      <Field label="Email" name="email" type="email" autoComplete="email" inputMode="email" required error={state.fieldErrors?.email} />
+      <Field label="Email" name="email" type="email" autoComplete="email" inputMode="email" required defaultValue={fieldValue(state, "email", "")} error={state.fieldErrors?.email} />
       <Field label="Password" name="password" type="password" autoComplete="current-password" required error={state.fieldErrors?.password} />
       <Submit pending={pending}>Sign in</Submit>
       <div className="flex justify-between text-sm">
@@ -67,9 +68,9 @@ export function RegisterForm() {
   return (
     <form action={action} className="space-y-4" noValidate>
       <Banner state={state} />
-      <Field label="Your name" name="fullName" autoComplete="name" required error={state.fieldErrors?.fullName} />
-      <Field label="Business name" name="businessName" autoComplete="organization" required error={state.fieldErrors?.businessName} />
-      <Field label="Email" name="email" type="email" autoComplete="email" inputMode="email" required error={state.fieldErrors?.email} />
+      <Field label="Your name" name="fullName" autoComplete="name" required defaultValue={fieldValue(state, "fullName", "")} error={state.fieldErrors?.fullName} />
+      <Field label="Business name" name="businessName" autoComplete="organization" required defaultValue={fieldValue(state, "businessName", "")} error={state.fieldErrors?.businessName} />
+      <Field label="Email" name="email" type="email" autoComplete="email" inputMode="email" required defaultValue={fieldValue(state, "email", "")} error={state.fieldErrors?.email} />
       <Field
         label="Password"
         name="password"
@@ -95,7 +96,7 @@ export function ForgotPasswordForm() {
   return (
     <form action={action} className="space-y-4" noValidate>
       <Banner state={state} />
-      <Field label="Email" name="email" type="email" autoComplete="email" inputMode="email" required error={state.fieldErrors?.email} />
+      <Field label="Email" name="email" type="email" autoComplete="email" inputMode="email" required defaultValue={fieldValue(state, "email", "")} error={state.fieldErrors?.email} />
       <Submit pending={pending}>Send reset link</Submit>
       <p className="text-center text-sm">
         <Link href="/login" className="text-primary hover:underline">
