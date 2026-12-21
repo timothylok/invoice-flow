@@ -32,3 +32,7 @@
 - Security headers + tests, docs (README, docs/*), CLAUDE.md section 0, memory.
 - Verified: verify (lint, typecheck, 124 unit, build), 125 integration, 90 E2E pass.
 - Next: Tim decides on cloud accounts / deploy / push. Nothing external has been done.
+
+## 2026-12-22
+- Added Timeburner Bold (freeware, from Tim's zip) as PDF bold weight for fixed labels/amounts only; it lacks macron glyphs so user-entered names stay Geist.
+- Verified: verify (124 unit, build) + api-send integration pass; rendered PDF checked. Dev server on :3100 (3000 was taken by another process).

@@ -5,20 +5,27 @@ import type { InvoiceViewModel } from "@/features/invoices/domain";
 
 /*
  * The built-in PDF fonts (Helvetica) drop macrons, so "Māori" prints as "Mori". Geist covers them.
- * It has a single weight, so hierarchy comes from size and colour, not bold.
+ * Geist has a single weight; bold is Timeburner Bold (freeware, supplied by Tim).
+ * Timeburner Bold has NO macron glyphs: use bold only for fixed labels and amounts, never user-entered text.
  */
-const FONT = path.join(process.cwd(), "assets", "fonts", "Geist-Regular.ttf");
-Font.register({ family: "Geist", fonts: [{ src: FONT, fontWeight: 400 }, { src: FONT, fontWeight: 700 }] });
+const FONT_DIR = path.join(process.cwd(), "assets", "fonts");
+Font.register({
+  family: "Geist",
+  fonts: [
+    { src: path.join(FONT_DIR, "Geist-Regular.ttf"), fontWeight: 400 },
+    { src: path.join(FONT_DIR, "Timeburner-Bold.ttf"), fontWeight: 700 },
+  ],
+});
 Font.registerHyphenationCallback((word) => [word]);
 
 const s = StyleSheet.create({
   page: { fontFamily: "Geist", fontSize: 10, padding: 40, color: "#1c1917", lineHeight: 1.4 },
   row: { flexDirection: "row", justifyContent: "space-between" },
   logo: { maxWidth: 140, maxHeight: 60, objectFit: "contain", marginBottom: 8 },
-  title: { fontSize: 24, lineHeight: 1.2, color: "#0f766e", textAlign: "right", marginBottom: 4 },
+  title: { fontWeight: 700, fontSize: 24, lineHeight: 1.2, color: "#0f766e", textAlign: "right", marginBottom: 4 },
   muted: { color: "#78716c" },
   label: { fontSize: 8, color: "#78716c", textTransform: "uppercase", marginBottom: 2 },
-  cancelled: { color: "#b91c1c", fontSize: 12, textAlign: "right", marginTop: 4 },
+  cancelled: { fontWeight: 700, color: "#b91c1c", fontSize: 12, textAlign: "right", marginTop: 4 },
   block: { marginTop: 22 },
   head: { flexDirection: "row", borderBottomWidth: 1, borderBottomColor: "#d6d3d1", paddingBottom: 4, marginTop: 24, color: "#78716c", fontSize: 8, textTransform: "uppercase" },
   line: { flexDirection: "row", paddingVertical: 6, borderBottomWidth: 0.5, borderBottomColor: "#e7e5e4" },
@@ -28,8 +35,8 @@ const s = StyleSheet.create({
   cTotal: { width: 85, textAlign: "right" },
   totals: { marginTop: 14, alignSelf: "flex-end", width: 240 },
   totalRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 2 },
-  grand: { fontSize: 13, borderTopWidth: 1, borderTopColor: "#d6d3d1", marginTop: 4, paddingTop: 6 },
-  due: { fontSize: 15, color: "#0f766e", marginTop: 6, paddingTop: 6, borderTopWidth: 1, borderTopColor: "#0f766e" },
+  grand: { fontWeight: 700, fontSize: 13, borderTopWidth: 1, borderTopColor: "#d6d3d1", marginTop: 4, paddingTop: 6 },
+  due: { fontWeight: 700, fontSize: 15, color: "#0f766e", marginTop: 6, paddingTop: 6, borderTopWidth: 1, borderTopColor: "#0f766e" },
 });
 
 export function InvoicePdf({ vm, logo }: { vm: InvoiceViewModel; logo?: { data: Buffer; format: "png" | "jpg" } | null }) {
