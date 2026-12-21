@@ -36,7 +36,7 @@ Build the InvoiceFlow MVP per the approved plan:
 
 ## Next steps
 - `npm run db:types` failed via npm on 2026-12-22 ("Must specify one of --local…"/"not running") while `npx supabase gen types typescript --schema public > src/types/database.ts` worked from bash with Docker on PATH. Use npx directly.
-Next: MVP complete locally. Awaiting Tim: cloud accounts, push, deploy (all Ask-first). See docs/KNOWN_LIMITATIONS.md.
+Next: MVP deployed (Vercel invoice-flow-pearl.vercel.app, Supabase cloud invoice-flow, repo pushed). Open: custom SMTP + Resend for email, login rate limiting, Vercel Hobby terms. See docs/KNOWN_LIMITATIONS.md and the memory note reference-cloud-deployment.
 - Local Supabase config is supabase/config.jsonc (CLI now uses JSONC, not config.toml). Started with `npx supabase start -x vector,logflare,imgproxy,edge-runtime`; realtime disabled. Experimental faster stack NOT enabled (CLI suggests it; ask Tim first).
 
 ## Phase 2 design notes
