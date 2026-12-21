@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deriveDisplayStatus, needsCustomerIdentifier, formatInvoiceNumber, milliToQuantityString, parseQuantityInput, quantityToMilli } from "@/features/invoices/domain";
+import { buildInvoiceViewModel, deriveDisplayStatus, needsCustomerIdentifier, formatInvoiceNumber, milliToQuantityString, parseQuantityInput, quantityToMilli } from "@/features/invoices/domain";
 import { addDays, formatDate, isIsoDate, nzToday } from "@/lib/dates";
 
 const base = { lifecycle_status: "issued", delivery_status: "not_sent", total_minor: 10000, amount_paid_minor: 0, due_date: "2027-01-15" } as const;
@@ -110,5 +110,34 @@ describe("needsCustomerIdentifier ($1,000 threshold)", () => {
   });
   it("does nothing without a customer chosen", () => {
     expect(needsCustomerIdentifier(500_000, undefined)).toBe(false);
+  });
+});
+
+describe("buildInvoiceViewModel", () => {
+  const base = { invoice_number: "INV000001", lifecycle_status: "issued", currency: "NZD", issue_date: "2027-01-05", due_date: "2027-01-20", discount_bp: 1000, tax_rate_bp: 1500, gst_registered: true, subtotal_minor: 25000, discount_minor: 2500, tax_minor: 3375, total_minor: 25875, amount_paid_minor: 0, notes: " ", payment_instructions: null, business_snapshot: { name: "Biz", gst_number: "123-456-789", bank_account_number: "01-0001-0000001-00" }, customer_snapshot: { name: "Cust" } };
+  const items = [{ description: "Work", quantity: 2.5, unit_price_minor: 10000, line_total_minor: 25000 }];
+
+  it("uses the stored totals as-is and labels GST lines", () => {
+    const vm = buildInvoiceViewModel(base, items);
+    expect(vm.totals.map((t) => [t.key, t.value])).toEqual([["subtotal", "$250.00"], ["discount", "-$25.00"], ["gst", "$33.75"], ["total", "$258.75"]]);
+    expect(vm.totals[0].label).toBe("Subtotal (excl. GST)");
+    expect(vm.seller.gstNumber).toBe("123-456-789");
+    expect(vm.lines[0]).toEqual({ description: "Work", quantity: "2.5", unitPrice: "$100.00", total: "$250.00" });
+    expect(vm.amountDue).toBe("$258.75");
+    expect(vm.notes).toBeNull(); // blank notes are dropped
+    expect(vm.bank?.accountNumber).toBe("01-0001-0000001-00");
+  });
+
+  it("shows no GST for a non-registered business, even if a number is on file", () => {
+    const vm = buildInvoiceViewModel({ ...base, gst_registered: false, tax_minor: 0, discount_minor: 0, discount_bp: 0, total_minor: 25000 }, items);
+    expect(vm.totals.map((t) => t.key)).toEqual(["subtotal", "total"]);
+    expect(vm.seller.gstNumber).toBeNull();
+  });
+
+  it("subtracts payments from the amount due, and cancelled invoices owe nothing", () => {
+    expect(buildInvoiceViewModel({ ...base, amount_paid_minor: 10000 }, items).amountDue).toBe("$158.75");
+    const cancelled = buildInvoiceViewModel({ ...base, lifecycle_status: "cancelled" }, items);
+    expect(cancelled.cancelled).toBe(true);
+    expect(cancelled.amountDue).toBe("$0.00");
   });
 });

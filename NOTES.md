@@ -32,7 +32,7 @@ Build the InvoiceFlow MVP per the approved plan:
 - None. Docker Desktop 4.103 installed by Claude at D:\Docker (WSL data root D:\DockerData; Tim asked for D drive). Start it before `supabase start` (CLI at D:\Docker\resources\bin). Note: Docker's WSL VM disk may still live under the D: data root only if the installer honoured it; verify if C: fills.
 
 ## Next steps
-- Phase 5: PDF (Node route handler) + email send (mock/resend/disabled adapters, idempotency, rate limit wiring).
+Next: Phase 6: payments (record_payment RPC wiring, UI, history, concurrent-overpayment test).
 - Local Supabase config is supabase/config.jsonc (CLI now uses JSONC, not config.toml). Started with `npx supabase start -x vector,logflare,imgproxy,edge-runtime`; realtime disabled. Experimental faster stack NOT enabled (CLI suggests it; ask Tim first).
 
 ## Phase 2 design notes
@@ -63,3 +63,13 @@ Build the InvoiceFlow MVP per the approved plan:
 - $1,000 identifier prompt: `needsCustomerIdentifier` (strictly over, GST-inclusive total); prompt only, never blocks.
 - tsconfig target raised to ES2020 for BigInt literals. `npm run db:types` now writes via a temp file so a failed generation can't empty `database.ts`.
 - Customer picker caps at 100 active customers and catalogue at 100 items (limitation for KNOWN_LIMITATIONS).
+
+## Phase 5 (PDF + email) lessons
+- Built-in PDF fonts (Helvetica) DROP macrons ("Māori" -> "Mori"). We embed Geist Regular (copied from next's @vercel/og, OFL) in `assets/fonts/`; single weight, so no bold. Traced into functions via `outputFileTracingIncludes`.
+- `pdftotext` also drops them when extracting, which looked like a font bug; PyMuPDF extracts correctly. Check PDFs visually (pymupdf -> png), not just by text.
+- Rendering a PDF inside the jsdom unit project corrupts it; render in node (integration project).
+- react-pdf needs `flex: 1` (not flexGrow/flexShrink) for a wrapping description column, and a lineHeight on large titles.
+- Send is idempotent by (invoice, key) in SQL; only the call that creates the event sends. Client keeps its key until a DEFINITE failure, then rotates it.
+- Mock provider refuses recipients starting with "fail" (test hook). Email mode is `disabled` unless fully configured.
+- WebP logos are skipped in the PDF (react-pdf supports PNG/JPEG only).
+- Known gaps: crash between request and finish leaves event "requested" (key spent); no bounce/delivery webhooks, so "accepted" is not "delivered"; display status "Sent" means accepted by provider.

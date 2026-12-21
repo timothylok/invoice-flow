@@ -7,6 +7,8 @@ import { requireUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { uuidSchema } from "@/lib/validation/common";
 import { invoiceInputSchema } from "@/lib/validation/invoice";
+import { sendInvoiceSchema } from "@/lib/validation/send";
+import { sendInvoice } from "@/services/send-service";
 import { DbError, ServiceError } from "@/services/errors";
 import { cancelInvoice, deleteDraft, issueInvoice, saveDraft } from "@/services/invoice-service";
 import { fromDbMessage } from "@/lib/api/response";
@@ -92,4 +94,33 @@ export async function deleteDraftAction(id: string): Promise<FormState> {
   revalidatePath("/invoices", "layout");
   revalidatePath("/dashboard");
   redirect("/invoices?deleted=1");
+}
+
+export type SendInvoiceResult = {
+  ok: boolean;
+  error?: string;
+  fieldErrors?: Record<string, string>;
+  status?: "requested" | "accepted" | "failed";
+  /** True when this key was already used: nothing was sent this time. */
+  duplicate?: boolean;
+};
+
+/** Emails the issued invoice. Safe to repeat with the same key (see sendInvoice). */
+export async function sendInvoiceAction(id: string, payload: unknown): Promise<SendInvoiceResult> {
+  if (!uuidSchema.safeParse(id).success) return { ok: false, error: "Invoice not found." };
+  const parsed = sendInvoiceSchema.safeParse(payload);
+  if (!parsed.success) {
+    const fieldErrors: Record<string, string> = {};
+    for (const i of parsed.error.issues) fieldErrors[i.path.join(".")] ??= i.message;
+    return { ok: false, error: "Check the email address.", fieldErrors };
+  }
+  try {
+    await requireUser();
+    const r = await sendInvoice(await createClient(), id, parsed.data);
+    revalidatePath(`/invoices/${id}`);
+    if (r.status === "failed") return { ok: false, status: r.status, duplicate: r.duplicate, error: "The email service did not accept the message. Nothing was sent." };
+    return { ok: true, status: r.status, duplicate: r.duplicate };
+  } catch (e) {
+    return { ok: false, error: message(e) };
+  }
 }

@@ -2,21 +2,23 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Pencil } from "lucide-react";
+import { Download, FileText, Pencil } from "lucide-react";
 import { StatusBadge, type DisplayStatus } from "@/components/invoices/status-badge";
 import { PageHeader } from "@/components/layout/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { milliToQuantityString, quantityToMilli } from "@/features/invoices/domain";
+import { buildInvoiceViewModel } from "@/features/invoices/domain";
+import { getEmailMode } from "@/lib/email";
 import { requireUser } from "@/lib/auth/session";
 import { formatDate } from "@/lib/dates";
-import { formatMoney } from "@/lib/money";
-import { bpToPercentInput } from "@/lib/money/percent";
 import { createClient } from "@/lib/supabase/server";
 import { uuidSchema } from "@/lib/validation/common";
 import { ServiceError } from "@/services/errors";
 import { getInvoice } from "@/services/invoice-service";
+import { listEmailEvents } from "@/services/send-service";
 import { cancelInvoiceAction, deleteDraftAction, issueInvoiceAction } from "../actions";
+import { EmailHistory } from "./email-history";
+import { SendInvoice } from "./send-invoice";
 import { CancelInvoiceButton, DeleteDraftButton, IssueButton } from "../invoice-actions";
 
 export const metadata: Metadata = { title: "Invoice" };
@@ -41,7 +43,9 @@ async function Content({ params, searchParams }: { params: PageProps<"/invoices/
   const cust = (inv.customer_snapshot as Snap) ?? null;
   const biz = (inv.business_snapshot as Snap) ?? null;
   const status = inv.display_status as DisplayStatus;
-  const money = (n: number) => formatMoney(n, inv.currency);
+  const vm = buildInvoiceViewModel(inv, items);
+  const events = draft ? [] : await listEmailEvents(await createClient(), id);
+  const emailMode = getEmailMode();
 
   return (
     <>
@@ -83,15 +87,15 @@ async function Content({ params, searchParams }: { params: PageProps<"/invoices/
           <section aria-label="Line items">
             <ul className="divide-y overflow-hidden rounded-2xl border bg-card text-sm">
               {items.length === 0 ? <li className="px-4 py-6 text-center text-muted-foreground">No line items yet.</li> : null}
-              {items.map((i) => (
-                <li key={i.id} className="flex items-start justify-between gap-3 px-4 py-3">
+              {vm.lines.map((l, n) => (
+                <li key={items[n].id} className="flex items-start justify-between gap-3 px-4 py-3">
                   <span className="min-w-0 break-words">
-                    {i.description}
+                    {l.description}
                     <span className="block text-muted-foreground">
-                      {milliToQuantityString(quantityToMilli(i.quantity))} × {money(i.unit_price_minor)}
+                      {l.quantity} × {l.unitPrice}
                     </span>
                   </span>
-                  <span className="shrink-0 font-medium">{money(i.line_total_minor)}</span>
+                  <span className="shrink-0 font-medium">{l.total}</span>
                 </li>
               ))}
             </ul>
@@ -109,34 +113,21 @@ async function Content({ params, searchParams }: { params: PageProps<"/invoices/
               <p className="whitespace-pre-line text-muted-foreground">{inv.payment_instructions}</p>
             </section>
           ) : null}
+          {!draft ? <EmailHistory events={events} /> : null}
         </div>
 
         <aside className="space-y-4">
           <dl className="space-y-1 rounded-2xl border bg-card p-4 text-sm" aria-label="Totals">
-            <div className="flex justify-between">
-              <dt>{inv.gst_registered ? "Subtotal (excl. GST)" : "Subtotal"}</dt>
-              <dd>{money(inv.subtotal_minor)}</dd>
-            </div>
-            {inv.discount_minor > 0 ? (
-              <div className="flex justify-between">
-                <dt>Discount ({bpToPercentInput(inv.discount_bp)}%)</dt>
-                <dd>-{money(inv.discount_minor)}</dd>
+            {vm.totals.map((t) => (
+              <div key={t.key} className={t.emphasis ? "flex justify-between border-t pt-2 text-base font-semibold" : "flex justify-between"}>
+                <dt>{t.label}</dt>
+                <dd>{t.value}</dd>
               </div>
-            ) : null}
-            {inv.gst_registered ? (
-              <div className="flex justify-between">
-                <dt>GST {bpToPercentInput(inv.tax_rate_bp)}%</dt>
-                <dd>{money(inv.tax_minor)}</dd>
-              </div>
-            ) : null}
-            <div className="flex justify-between border-t pt-2 text-base font-semibold">
-              <dt>Total</dt>
-              <dd>{money(inv.total_minor)}</dd>
-            </div>
+            ))}
             {!draft ? (
               <div className="flex justify-between text-muted-foreground">
                 <dt>Outstanding</dt>
-                <dd>{money(inv.outstanding_minor ?? 0)}</dd>
+                <dd>{vm.amountDue}</dd>
               </div>
             ) : null}
           </dl>
@@ -150,6 +141,25 @@ async function Content({ params, searchParams }: { params: PageProps<"/invoices/
                 </Link>
                 <DeleteDraftButton action={deleteDraftAction.bind(null, id)} />
               </>
+            ) : null}
+            {!draft ? (
+              <div className="space-y-3">
+                {inv.lifecycle_status === "issued" ? (
+                  <SendInvoice
+                    invoiceId={id}
+                    invoiceNumber={inv.invoice_number ?? ""}
+                    defaultEmail={vm.buyer.email ?? ""}
+                    amountDue={vm.amountDue}
+                    mode={emailMode === "disabled" ? "disabled" : "ready"}
+                  />
+                ) : null}
+                <a href={`/api/v1/invoices/${id}/pdf`} target="_blank" rel="noopener" className={buttonVariants({ variant: "outline" })}>
+                  <FileText aria-hidden /> View PDF
+                </a>
+                <a href={`/api/v1/invoices/${id}/pdf?download=1`} className={buttonVariants({ variant: "outline" })}>
+                  <Download aria-hidden /> Download PDF
+                </a>
+              </div>
             ) : null}
             {inv.lifecycle_status === "issued" && inv.amount_paid_minor === 0 ? <CancelInvoiceButton action={cancelInvoiceAction.bind(null, id)} /> : null}
           </div>

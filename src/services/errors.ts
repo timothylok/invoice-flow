@@ -1,7 +1,7 @@
 /** Thrown by services for caller mistakes; route handlers/actions turn it into 4xx / field errors. */
 export class ServiceError extends Error {
   constructor(
-    public readonly code: "not_found" | "validation_failed" | "conflict",
+    public readonly code: "not_found" | "validation_failed" | "conflict" | "unavailable",
     message: string,
     public readonly fieldErrors?: Record<string, string>,
   ) {

@@ -12,3 +12,8 @@
 - Next: Phase 4 invoicing engine.
 - Phase 4 done: invoice engine migration (recalc/save_draft/issue), BigInt totals + status domain code with SQL parity tests, /api/v1/invoices routes, create/edit/list/detail UI. 108 unit, 102 integration, 66 E2E pass.
 - Next: Phase 5 PDF + email.
+
+## 2026-12-21 (Phase 5)
+- Added PDF (view model, react-pdf template, Node route), email adapters (resend/mock/disabled), send service + API + dialog, email history.
+- Verified: lint, typecheck, 119 unit, 114 integration, build, 75 E2E (3 viewports) pass. No real email sent.
+- Next: Phase 6 payments, Phase 7 dashboard, Phase 8 docs/quality.

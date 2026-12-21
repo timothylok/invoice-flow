@@ -10,6 +10,7 @@ export type ApiErrorCode =
   | "conflict"
   | "rate_limited"
   | "bad_request"
+  | "unavailable"
   | "internal";
 
 const STATUS: Record<ApiErrorCode, number> = {
@@ -20,6 +21,7 @@ const STATUS: Record<ApiErrorCode, number> = {
   conflict: 409,
   rate_limited: 429,
   bad_request: 400,
+  unavailable: 503,
   internal: 500,
 };
 
