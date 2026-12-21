@@ -151,14 +151,14 @@ isOneToOne: false
                   ]
                 },"payments": {
                   Row: {
-                    "amount_minor": number,"created_at": string,"id": string,"invoice_id": string,"notes": string | null,"payment_date": string,"payment_method": string,"reference": string | null
+                    "amount_minor": number,"created_at": string,"id": string,"idempotency_key": string | null,"invoice_id": string,"notes": string | null,"payment_date": string,"payment_method": string,"reference": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_minor": number,"created_at"?: string,"id"?: string,"invoice_id": string,"notes"?: string | null,"payment_date": string,"payment_method": string,"reference"?: string | null
+                    "amount_minor": number,"created_at"?: string,"id"?: string,"idempotency_key"?: string | null,"invoice_id": string,"notes"?: string | null,"payment_date": string,"payment_method": string,"reference"?: string | null
                   }
                   Update: {
-                    "amount_minor"?: number,"created_at"?: string,"id"?: string,"invoice_id"?: string,"notes"?: string | null,"payment_date"?: string,"payment_method"?: string,"reference"?: string | null
+                    "amount_minor"?: number,"created_at"?: string,"id"?: string,"idempotency_key"?: string | null,"invoice_id"?: string,"notes"?: string | null,"payment_date"?: string,"payment_method"?: string,"reference"?: string | null
                   }
                   Relationships: [
                     {
@@ -302,10 +302,11 @@ isOneToOne: false
 { Args: { "p_invoice_id": string }; Returns: undefined
                            },
 "record_payment":
-{ Args: { "p_amount_minor": number,"p_invoice_id": string,"p_notes"?: string,"p_payment_date": string,"p_payment_method": string,"p_reference"?: string }; Returns: {
+{ Args: { "p_amount_minor": number,"p_idempotency_key"?: string,"p_invoice_id": string,"p_notes"?: string,"p_payment_date": string,"p_payment_method": string,"p_reference"?: string }; Returns: {
               "amount_minor": number,
 "created_at": string,
 "id": string,
+"idempotency_key": string | null,
 "invoice_id": string,
 "notes": string | null,
 "payment_date": string,

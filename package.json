@@ -12,7 +12,7 @@
     "test:integration": "vitest run --project integration",
     "test:e2e": "playwright test",
     "verify": "npm run lint && npm run typecheck && npm test && npm run build",
-    "db:types": "supabase gen types typescript --local --schema public > src/types/database.tmp && node -e \"require(\\\"fs\\\").renameSync(\\\"src/types/database.tmp\\\",\\\"src/types/database.ts\\\")\"",
+    "db:types": "supabase gen types typescript --schema public > src/types/database.tmp && node -e \"require(\\\"fs\\\").renameSync(\\\"src/types/database.tmp\\\",\\\"src/types/database.ts\\\")\"",
     "db:reset": "supabase db reset"
   },
   "dependencies": {

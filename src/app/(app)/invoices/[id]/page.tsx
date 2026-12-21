@@ -15,9 +15,13 @@ import { createClient } from "@/lib/supabase/server";
 import { uuidSchema } from "@/lib/validation/common";
 import { ServiceError } from "@/services/errors";
 import { getInvoice } from "@/services/invoice-service";
+import { listPayments } from "@/services/payment-service";
 import { listEmailEvents } from "@/services/send-service";
+import { nzToday } from "@/lib/dates";
 import { cancelInvoiceAction, deleteDraftAction, issueInvoiceAction } from "../actions";
 import { EmailHistory } from "./email-history";
+import { PaymentHistory } from "./payment-history";
+import { RecordPayment } from "./record-payment";
 import { SendInvoice } from "./send-invoice";
 import { CancelInvoiceButton, DeleteDraftButton, IssueButton } from "../invoice-actions";
 
@@ -44,7 +48,10 @@ async function Content({ params, searchParams }: { params: PageProps<"/invoices/
   const biz = (inv.business_snapshot as Snap) ?? null;
   const status = inv.display_status as DisplayStatus;
   const vm = buildInvoiceViewModel(inv, items);
-  const events = draft ? [] : await listEmailEvents(await createClient(), id);
+  const db = await createClient();
+  const events = draft ? [] : await listEmailEvents(db, id);
+  const payments = draft ? [] : await listPayments(db, id);
+  const outstanding = inv.total_minor - inv.amount_paid_minor;
   const emailMode = getEmailMode();
 
   return (
@@ -113,6 +120,7 @@ async function Content({ params, searchParams }: { params: PageProps<"/invoices/
               <p className="whitespace-pre-line text-muted-foreground">{inv.payment_instructions}</p>
             </section>
           ) : null}
+          {!draft ? <PaymentHistory payments={payments} currency={inv.currency} /> : null}
           {!draft ? <EmailHistory events={events} /> : null}
         </div>
 
@@ -152,6 +160,9 @@ async function Content({ params, searchParams }: { params: PageProps<"/invoices/
                     amountDue={vm.amountDue}
                     mode={emailMode === "disabled" ? "disabled" : "ready"}
                   />
+                ) : null}
+                {inv.lifecycle_status === "issued" && outstanding > 0 ? (
+                  <RecordPayment invoiceId={id} outstandingMinor={outstanding} outstandingLabel={vm.amountDue} today={nzToday()} />
                 ) : null}
                 <a href={`/api/v1/invoices/${id}/pdf`} target="_blank" rel="noopener" className={buttonVariants({ variant: "outline" })}>
                   <FileText aria-hidden /> View PDF

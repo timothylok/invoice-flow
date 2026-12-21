@@ -17,3 +17,8 @@
 - Added PDF (view model, react-pdf template, Node route), email adapters (resend/mock/disabled), send service + API + dialog, email history.
 - Verified: lint, typecheck, 119 unit, 114 integration, build, 75 E2E (3 viewports) pass. No real email sent.
 - Next: Phase 6 payments, Phase 7 dashboard, Phase 8 docs/quality.
+
+## 2026-12-21 (Phase 6)
+- Added payments: idempotency migration, service, API (GET/POST), record-payment dialog, payment history.
+- Verified: lint, typecheck, 119 unit, 121 integration, 78 E2E pass.
+- Next: Phase 7 dashboard, Phase 8 docs/quality.

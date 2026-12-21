@@ -7,7 +7,9 @@ import { requireUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { uuidSchema } from "@/lib/validation/common";
 import { invoiceInputSchema } from "@/lib/validation/invoice";
+import { paymentInputSchema } from "@/lib/validation/payment";
 import { sendInvoiceSchema } from "@/lib/validation/send";
+import { recordPayment } from "@/services/payment-service";
 import { sendInvoice } from "@/services/send-service";
 import { DbError, ServiceError } from "@/services/errors";
 import { cancelInvoice, deleteDraft, issueInvoice, saveDraft } from "@/services/invoice-service";
@@ -123,4 +125,26 @@ export async function sendInvoiceAction(id: string, payload: unknown): Promise<S
   } catch (e) {
     return { ok: false, error: message(e) };
   }
+}
+
+export type RecordPaymentResult = { ok: boolean; error?: string; fieldErrors?: Record<string, string> };
+
+/** Records a payment against an issued invoice. Safe to repeat with the same key. */
+export async function recordPaymentAction(id: string, payload: unknown): Promise<RecordPaymentResult> {
+  if (!uuidSchema.safeParse(id).success) return { ok: false, error: "Invoice not found." };
+  const parsed = paymentInputSchema.safeParse(payload);
+  if (!parsed.success) {
+    const fieldErrors: Record<string, string> = {};
+    for (const i of parsed.error.issues) fieldErrors[i.path.join(".")] ??= i.message;
+    return { ok: false, error: "Check the highlighted fields.", fieldErrors };
+  }
+  try {
+    await requireUser();
+    await recordPayment(await createClient(), id, parsed.data);
+  } catch (e) {
+    return { ok: false, error: message(e) };
+  }
+  revalidatePath("/invoices", "layout");
+  revalidatePath("/dashboard");
+  return { ok: true };
 }
