@@ -13,6 +13,6 @@
 
 ## Not done
 - No Content-Security-Policy (needs nonces with Next inline scripts).
-- No rate limiting on login/register beyond Supabase's own limits; no CAPTCHA.
+- Login, register and forgot-password use Cloudflare Turnstile when `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is set (Supabase verifies the token once CAPTCHA is enabled in its dashboard). No app-level lockout beyond that and Supabase's own per-IP limits. Turn the Supabase setting on only after the site key is deployed, or logins fail.
 - No audit log, MFA, or account deletion/export flow.
 - Not penetration-tested; not reviewed by an independent person.

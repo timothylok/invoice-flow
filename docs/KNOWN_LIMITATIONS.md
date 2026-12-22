@@ -19,5 +19,5 @@
 ## Operations
 - Not deployed; cloud setup, domain, email verification and backups are the owner's to do. Vercel Hobby commercial-use terms unverified.
 - Mock email mode pretends to send; never set `EMAIL_PROVIDER=mock` in production.
-- No CSP, no login rate limiting beyond Supabase's, no monitoring or error reporting.
+- No CSP, no account lockout (bot protection is Turnstile + Supabase's per-IP limits), no monitoring or error reporting. With no Turnstile site key the forms have no CAPTCHA (local dev and tests).
 - Docker's WSL disk location on the dev machine was not confirmed to be on D:.

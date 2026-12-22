@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { CAPTCHA_ERROR, readCaptcha } from "@/lib/auth/captcha";
 import { safeNextPath } from "@/lib/auth/safe-redirect";
 import { echo, formStrings, zodFieldErrors as fieldErrors, type FormState } from "@/lib/forms";
 import { forgotSchema, loginSchema, registerSchema, resetSchema } from "@/lib/validation/auth";
@@ -24,8 +25,11 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
   });
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues), values: keep };
 
+  const captcha = readCaptcha(formData);
+  if (!captcha.ok) return { error: CAPTCHA_ERROR, values: keep };
+
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  const { error } = await supabase.auth.signInWithPassword({ ...parsed.data, options: captcha.options });
   // One generic message: don't reveal whether the email exists.
   if (error) return { error: "Incorrect email or password.", values: keep };
 
@@ -42,11 +46,15 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   });
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues), values: keep };
 
+  const captcha = readCaptcha(formData);
+  if (!captcha.ok) return { error: CAPTCHA_ERROR, values: keep };
+
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
+      ...captcha.options,
       data: { full_name: parsed.data.fullName, business_name: parsed.data.businessName },
       emailRedirectTo: `${await appUrl()}/auth/callback?next=/dashboard`,
     },
@@ -66,9 +74,13 @@ export async function requestPasswordReset(_prev: FormState, formData: FormData)
   const parsed = forgotSchema.safeParse({ email: formData.get("email") });
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues), values: echo(formStrings(formData), ["email"]) };
 
+  const captcha = readCaptcha(formData);
+  if (!captcha.ok) return { error: CAPTCHA_ERROR, values: echo(formStrings(formData), ["email"]) };
+
   const supabase = await createClient();
   await supabase.auth.resetPasswordForEmail(parsed.data.email, {
     redirectTo: `${await appUrl()}/auth/callback?next=/reset-password`,
+    ...captcha.options,
   });
   // Always the same response, so the form can't be used to discover accounts.
   return { notice: "If an account exists for that email, a reset link is on its way." };

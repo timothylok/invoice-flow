@@ -30,6 +30,7 @@ npm run dev                                                   # http://localhost
 | `EMAIL_PROVIDER` | no | `resend`, `mock` or `disabled`. Default: `resend` if `RESEND_API_KEY` is set, else `disabled` |
 | `RESEND_API_KEY` | for real email | Resend API key |
 | `RESEND_FROM_EMAIL` | for real email | Sender on a domain verified in Resend |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | production | Cloudflare Turnstile site key for the auth forms; leave empty locally. Enable CAPTCHA in Supabase (Authentication > Attack Protection) only after this is deployed |
 
 Only `.env.example` is tracked. `.env.local` is git-ignored.
 

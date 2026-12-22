@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/form-field";
+import { TurnstileField, captchaEnabled } from "@/components/auth/turnstile";
 import { fieldValue, type FormState } from "@/lib/forms";
 import { requestPasswordReset, signIn, signUp, updatePassword } from "./actions";
 
@@ -28,9 +29,9 @@ function Banner({ state }: { state: FormState }) {
   return null;
 }
 
-function Submit({ pending, children }: { pending: boolean; children: React.ReactNode }) {
+function Submit({ pending, waiting = false, children }: { pending: boolean; waiting?: boolean; children: React.ReactNode }) {
   return (
-    <Button type="submit" size="lg" className="w-full" disabled={pending}>
+    <Button type="submit" size="lg" className="w-full" disabled={pending || waiting}>
       {pending ? <Loader2 className="animate-spin" aria-hidden /> : null}
       {children}
     </Button>
@@ -38,6 +39,7 @@ function Submit({ pending, children }: { pending: boolean; children: React.React
 }
 
 export function LoginForm({ next, linkError }: { next?: string; linkError?: boolean }) {
+  const [captchaReady, setCaptchaReady] = useState(!captchaEnabled);
   const [state, action, pending] = useActionState(signIn, initial);
   return (
     <form action={action} className="space-y-4" noValidate>
@@ -50,7 +52,8 @@ export function LoginForm({ next, linkError }: { next?: string; linkError?: bool
       <input type="hidden" name="next" value={next ?? ""} />
       <Field label="Email" name="email" type="email" autoComplete="email" inputMode="email" required defaultValue={fieldValue(state, "email", "")} error={state.fieldErrors?.email} />
       <Field label="Password" name="password" type="password" autoComplete="current-password" required error={state.fieldErrors?.password} />
-      <Submit pending={pending}>Sign in</Submit>
+      {captchaEnabled ? <TurnstileField resetKey={state} onReady={setCaptchaReady} /> : null}
+      <Submit pending={pending} waiting={!captchaReady}>Sign in</Submit>
       <div className="flex justify-between text-sm">
         <Link href="/forgot-password" className="text-primary hover:underline">
           Forgot password?
@@ -64,6 +67,7 @@ export function LoginForm({ next, linkError }: { next?: string; linkError?: bool
 }
 
 export function RegisterForm() {
+  const [captchaReady, setCaptchaReady] = useState(!captchaEnabled);
   const [state, action, pending] = useActionState(signUp, initial);
   return (
     <form action={action} className="space-y-4" noValidate>
@@ -80,7 +84,8 @@ export function RegisterForm() {
         hint="At least 8 characters."
         error={state.fieldErrors?.password}
       />
-      <Submit pending={pending}>Create account</Submit>
+      {captchaEnabled ? <TurnstileField resetKey={state} onReady={setCaptchaReady} /> : null}
+      <Submit pending={pending} waiting={!captchaReady}>Create account</Submit>
       <p className="text-center text-sm text-muted-foreground">
         Already have an account?{" "}
         <Link href="/login" className="text-primary hover:underline">
@@ -92,12 +97,14 @@ export function RegisterForm() {
 }
 
 export function ForgotPasswordForm() {
+  const [captchaReady, setCaptchaReady] = useState(!captchaEnabled);
   const [state, action, pending] = useActionState(requestPasswordReset, initial);
   return (
     <form action={action} className="space-y-4" noValidate>
       <Banner state={state} />
       <Field label="Email" name="email" type="email" autoComplete="email" inputMode="email" required defaultValue={fieldValue(state, "email", "")} error={state.fieldErrors?.email} />
-      <Submit pending={pending}>Send reset link</Submit>
+      {captchaEnabled ? <TurnstileField resetKey={state} onReady={setCaptchaReady} /> : null}
+      <Submit pending={pending} waiting={!captchaReady}>Send reset link</Submit>
       <p className="text-center text-sm">
         <Link href="/login" className="text-primary hover:underline">
           Back to sign in
