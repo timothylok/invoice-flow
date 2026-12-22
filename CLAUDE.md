@@ -10,13 +10,13 @@ Operating rules for AI coding agents on this project. This file is the single so
 
 - **Project:** invoice-genius (D:\ai\invoice-genius). Handles invoices — treat all data as financial and personal (customer names, amounts, tax IDs).
 - **Product:** InvoiceFlow (working title) — mobile-first invoicing web app for NZ sole traders; backend reusable by future Expo apps.
-- **Approved plan (2026-12-21):** `C:\Users\timlo\.claude\plans\glowing-hugging-pony-of-bfab9f6d-9c06-4d46-a5b6-3e33db0d275f.md`. Build all 8 phases without per-phase approval.
-- **Stack (approved):** Next.js 16 App Router, React 19, TypeScript, Tailwind 4, shadcn/ui, Supabase (Postgres/Auth/Storage, local via CLI + Docker for tests), Resend via REST, @react-pdf/renderer, Zod 4, React Hook Form, Vitest + RTL, Playwright, npm. Hosting target Vercel (not deployed). Changing any of these is Ask first.
+- **Approved plan (2026-12-21):** `C:\Users\timlo\.claude\plans\glowing-hugging-pony-of-bfab9f6d-9c06-4d46-a5b6-3e33db0d275f.md`. (MVP build is complete; the no-per-phase-approval grant is retired.)
+- **Stack (approved):** Next.js 16 App Router, React 19, TypeScript, Tailwind 4, shadcn/ui, Supabase (Postgres/Auth/Storage, local via CLI + Docker for tests), Resend via REST, @react-pdf/renderer, Zod 4, React Hook Form, Vitest + RTL, Playwright, npm. Hosied on Vercel at https://invoice.timlok.si (deployed 2026-12-22). Changing any of these is Ask first.
 - **Commands:** `npm run dev|build|start|lint|typecheck|test|test:integration|test:e2e|verify|db:types|db:reset` (details in README.md). Local DB: `npx supabase start -x vector,logflare,imgproxy,edge-runtime` (Docker at `D:\Docker`, add `D:\Docker\resources\bin` to PATH). `supabase gen types` is flaky through `npm run db:types`; run `npx supabase gen types typescript --schema public > src/types/database.ts` directly.
 - **Entry points:** `src/app/(app)` pages, `src/app/api/v1` REST, `src/services` data access, `src/features/*/domain` pure logic, `supabase/migrations` schema/RPCs, `proxy.ts` route protection. Docs in `docs/`.
-- **Env var names:** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` (tests only), `NEXT_PUBLIC_APP_URL`, `EMAIL_PROVIDER`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`. Only `.env.example` is tracked.
-- **Status (2026-12-22):** Phases 1-8 plus quotes/estimates (`/quotes`, quote→invoice) built and committed locally; nothing pushed or deployed. Totals/numbers/payments live in SQL; TS `calculateTotals` is preview-only and must match (parity tests).
-- **Git:** local repo, one commit per verified phase. No remote; no push.
+- **Env var names:** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (or `_PUBLISHABLE_KEY`; the code reads the anon name first), `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `SUPABASE_SECRET_KEY` (tests only), `NEXT_PUBLIC_APP_URL`, `EMAIL_PROVIDER`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`. Only `.env.example` is tracked.
+- **Status (2026-12-23):** Phases 1-8 plus quotes/estimates (`/quotes`, quote→invoice) built, pushed to github.com/timothylok/invoice-flow and deployed (Vercel + Supabase cloud `invoice-flow`); Turnstile CAPTCHA live on auth forms (2026-12-23). Totals/numbers/payments live in SQL; TS `calculateTotals` is preview-only and must match (parity tests).
+- **Git:** remote `origin` = github.com/timothylok/invoice-flow, branch `main`. Push and deploy are Ask first, every time.
 - **Money/tax:** never invent prices, plan limits, tax rates, currency/rounding rules, or invoice-numbering rules. Ask. Use integer minor units or decimal types for money, never floats.
 
 ## 1. Think before coding
@@ -75,13 +75,7 @@ Local reversible edits within approved scope: bug fixes, tests for the requested
 
 ### Pre-authorized actions
 
-Granted by Tim on 2026-12-21 for the InvoiceFlow MVP build only (anything not listed is not pre-authorized):
-- Install the dependencies named in the approved plan.
-- Create and apply Supabase migrations to the **local** Supabase stack only; implement the auth design in the plan.
-- Create the docs the blueprint asks for (README, `docs/*.md`, `.env.example`).
-- `git init` and local commits, one per verified phase.
-
-Still Ask first: Supabase cloud/Resend/Vercel/GitHub accounts or changes, pushing, deploying, sending real email, paid services, deleting user files.
+None. The 2026-12-21 MVP-build grant (dependencies in the plan, local migrations, blueprint docs, local per-phase commits) is retired as of 2026-12-23; the MVP is built. Everything in the Ask first list needs a fresh approval every time.
 
 ## 6. Files and dependencies
 
@@ -147,6 +141,6 @@ Session log: `D:\ai\invoice-genius\SESSIONS.md` (create on first entry; this cou
 |--------|---------|--------------|
 | Memory before files | Inspected source before memory; found contradictory state | Read memory first; if it conflicts with code, code wins and memory gets fixed |
 | Stop hooks don't write entries | Assumed automation wrote the session log | Add the entry manually |
-| Confirmation scope | One approval treated as blanket approval | Re-confirm each time unless listed under Pre-authorized |
+| Confirmation scope | One approval treated as blanket approval | Re-confirm each time; no standing pre-authorizations exist |
 | Speculative error handling | Validated states that can't occur | Validate only at system boundaries |
 | Silent interpretation | Picked one of two readings without asking | Surface ambiguity before touching code |

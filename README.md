@@ -2,7 +2,7 @@
 
 Mobile-first invoicing for New Zealand sole traders: customers, items, invoices with GST, PDF, email, payments and a dashboard. The web app is Next.js; the backend (REST API + Postgres) is built to be reused by a future Expo app.
 
-**Status:** MVP built and tested locally. Not deployed. No real email has ever been sent. See [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) before relying on it.
+**Status:** MVP built, tested, and deployed at https://invoice.timlok.si (Vercel + Supabase cloud). No real invoice email has been sent yet (`EMAIL_PROVIDER` is not `resend`). See [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) before relying on it.
 
 ## Stack
 Next.js 16 (App Router) · React 19 · TypeScript · Tailwind 4 · shadcn/ui (Base UI) · Supabase (Postgres, Auth, Storage) · Zod 4 · `@react-pdf/renderer` · Resend (REST) · Vitest · Playwright · npm.

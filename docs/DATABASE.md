@@ -1,6 +1,6 @@
 # Database
 
-Migrations in `supabase/migrations/` (applied in order; local only so far).
+Migrations in `supabase/migrations/` (applied in order; applied to local and to the cloud project `invoice-flow` as of 2026-12-22).
 
 | Migration | Adds |
 |---|---|

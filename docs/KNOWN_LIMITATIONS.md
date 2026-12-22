@@ -17,7 +17,7 @@
 - Quotes: the tradie marks accepted/declined; clients can't accept online. Quote/estimate wording on the PDF ("fixed price" / "not a fixed price") is plain-language, not legal advice. No deposits or progress invoicing; converting copies the whole quote into one draft invoice. A finalised quote can't be edited: copy it to a new one. Quote numbers are gap-free per business but deleted drafts never had one.
 
 ## Operations
-- Not deployed; cloud setup, domain, email verification and backups are the owner's to do. Vercel Hobby commercial-use terms unverified.
+- Deployed (Vercel + Supabase cloud, https://invoice.timlok.si). Still open: custom SMTP for Supabase auth emails (the built-in sender only reaches team addresses), Resend for invoice email, backups, and Vercel Hobby commercial-use terms (unverified).
 - Mock email mode pretends to send; never set `EMAIL_PROVIDER=mock` in production.
 - No CSP, no account lockout (bot protection is Turnstile + Supabase's per-IP limits), no monitoring or error reporting. With no Turnstile site key the forms have no CAPTCHA (local dev and tests).
 - Docker's WSL disk location on the dev machine was not confirmed to be on D:.
