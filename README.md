@@ -2,7 +2,7 @@
 
 Mobile-first invoicing for New Zealand sole traders: customers, items, invoices with GST, PDF, email, payments and a dashboard. The web app is Next.js; the backend (REST API + Postgres) is built to be reused by a future Expo app.
 
-**Status:** MVP built, tested, and deployed at https://invoice.timlok.si (Vercel + Supabase cloud). No real invoice email has been sent yet (`EMAIL_PROVIDER` is not `resend`). See [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) before relying on it.
+**Status:** MVP built, tested, and deployed at https://invoice.timlok.si (Vercel + Supabase cloud). Invoice email (Resend, domain timlok.si) and Supabase auth email (custom SMTP) are live and verified. See [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) before relying on it.
 
 ## Stack
 Next.js 16 (App Router) · React 19 · TypeScript · Tailwind 4 · shadcn/ui (Base UI) · Supabase (Postgres, Auth, Storage) · Zod 4 · `@react-pdf/renderer` · Resend (REST) · Vitest · Playwright · npm.
@@ -29,7 +29,7 @@ npm run dev                                                   # http://localhost
 | `NEXT_PUBLIC_APP_URL` | yes | Public base URL (auth redirects) |
 | `EMAIL_PROVIDER` | no | `resend`, `mock` or `disabled`. Default: `resend` if `RESEND_API_KEY` is set, else `disabled` |
 | `RESEND_API_KEY` | for real email | Resend API key |
-| `RESEND_FROM_EMAIL` | for real email | Sender on a domain verified in Resend |
+| `RESEND_FROM_EMAIL` | for real email | Bare sender address on a domain verified in Resend, e.g. `invoices@example.com`. No display name: the business name is added automatically, and `Name <address>` here makes Resend reject the message (422) |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | production | Cloudflare Turnstile site key for the auth forms; leave empty locally. Enable CAPTCHA in Supabase (Authentication > Attack Protection) only after this is deployed |
 
 Only `.env.example` is tracked. `.env.local` is git-ignored.

@@ -15,7 +15,7 @@ Operating rules for AI coding agents on this project. This file is the single so
 - **Commands:** `npm run dev|build|start|lint|typecheck|test|test:integration|test:e2e|verify|db:types|db:reset` (details in README.md). Local DB: `npx supabase start -x vector,logflare,imgproxy,edge-runtime` (Docker at `D:\Docker`, add `D:\Docker\resources\bin` to PATH). `supabase gen types` is flaky through `npm run db:types`; run `npx supabase gen types typescript --schema public > src/types/database.ts` directly.
 - **Entry points:** `src/app/(app)` pages, `src/app/api/v1` REST, `src/services` data access, `src/features/*/domain` pure logic, `supabase/migrations` schema/RPCs, `proxy.ts` route protection. Docs in `docs/`.
 - **Env var names:** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (or `_PUBLISHABLE_KEY`; the code reads the anon name first), `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `SUPABASE_SECRET_KEY` (tests only), `NEXT_PUBLIC_APP_URL`, `EMAIL_PROVIDER`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`. Only `.env.example` is tracked.
-- **Status (2026-12-23):** Phases 1-8 plus quotes/estimates (`/quotes`, quote→invoice) built, pushed to github.com/timothylok/invoice-flow and deployed (Vercel + Supabase cloud `invoice-flow`); Turnstile CAPTCHA live on auth forms (2026-12-23). Totals/numbers/payments live in SQL; TS `calculateTotals` is preview-only and must match (parity tests).
+- **Status (2026-12-23):** Phases 1-8 plus quotes/estimates (`/quotes`, quote→invoice) built, pushed to github.com/timothylok/invoice-flow and deployed (Vercel + Supabase cloud `invoice-flow`); Turnstile CAPTCHA live on auth forms (2026-12-23); Resend invoice email and Supabase custom SMTP live and verified (2026-12-23); enforcing static CSP, Vercel firewall rule and Supabase rate limits in place (2026-12-23). `RESEND_FROM_EMAIL` must be a bare address (the code adds the business name). Totals/numbers/payments live in SQL; TS `calculateTotals` is preview-only and must match (parity tests).
 - **Git:** remote `origin` = github.com/timothylok/invoice-flow, branch `main`. Push and deploy are Ask first, every time.
 - **Money/tax:** never invent prices, plan limits, tax rates, currency/rounding rules, or invoice-numbering rules. Ask. Use integer minor units or decimal types for money, never floats.
 
@@ -90,7 +90,7 @@ None. The 2026-12-21 MVP-build grant (dependencies in the plan, local migrations
 
 ## 7. Memory, notes, and context
 
-Memory dir: `C:\Users\timlo\.claude\projects\D--ai-invoice-genius\memory\` — index `MEMORY.md` (currently empty).
+Memory dir: `C:\Users\timlo\.claude\projects\D--ai-invoice-genius\memory\` — index `MEMORY.md` (4 notes: rules, domain constraints, build state, cloud deployment).
 Session log: `D:\ai\invoice-genius\SESSIONS.md` (create on first entry; this counts as asked).
 
 - When asked to assess/explain/verify architecture, pipeline, scheduling, or data flow: read memory first, then `NOTES.md` if present, then source.

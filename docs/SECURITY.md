@@ -8,7 +8,8 @@
 - **Input:** Zod at every boundary; SQL via the client library (no string SQL; search input escaped); ids validated as UUIDs.
 - **Email:** fixed From address, business email as Reply-To; header-injection characters stripped; HTML body escaped; no bank details in the body; provider errors sanitised before storing.
 - **Files:** logos checked by magic bytes, SVG refused, private bucket, size limit. PDFs rendered on demand, never stored.
-- **Headers:** nosniff, frame deny, referrer policy, permissions policy, HSTS (tested).
+- **Headers:** nosniff, frame deny, referrer policy, permissions policy, HSTS, and an enforcing static CSP (tested; CSP checked live with Turnstile, signup and password-reset links).
+- **Platform (Vercel/Supabase, set 2026-12-23, not in code):** Vercel firewall rule denies `/.env*`, `/.git*`, `/wp-*`; deployment protection on previews and `*.vercel.app` URLs; Supabase auth per-IP limits lowered (token verifications 15, sign-ups/recovery 10 per 5 min); the old pearl.vercel.app URL removed. Email: Resend key is sending-only, kept out of git.
 - **Secrets:** only `.env.example` is tracked; `npm audit --omit=dev` reported 0 vulnerabilities on 2026-12-21; logs avoid passwords, keys and bank numbers.
 
 ## Not done
