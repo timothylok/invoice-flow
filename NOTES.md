@@ -95,4 +95,4 @@ Next session: set up Resend (needs Tim; nothing started). Steps, each Ask first:
 ## Phase 8 (quality + docs)
 - Added security headers (tested), README + 7 docs, CLAUDE.md section 0, memory entry. `npm audit --omit=dev`: 0 vulnerabilities.
 - Build succeeds with placeholder Supabase values and no secret/email keys; fails fast with a clear message if Supabase URL/key are absent.
-- No CSP yet (needs nonces).
+- CSP is static (no nonces, `unsafe-inline` scripts); a nonce CSP is the stronger follow-up.

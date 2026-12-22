@@ -19,5 +19,5 @@
 ## Operations
 - Deployed (Vercel + Supabase cloud, https://invoice.timlok.si). Still open: custom SMTP for Supabase auth emails (the built-in sender only reaches team addresses), Resend for invoice email, backups, and Vercel Hobby commercial-use terms (unverified).
 - Mock email mode pretends to send; never set `EMAIL_PROVIDER=mock` in production.
-- No CSP, no account lockout (bot protection is Turnstile + Supabase's per-IP limits), no monitoring or error reporting. With no Turnstile site key the forms have no CAPTCHA (local dev and tests).
+- Static CSP only (script-src keeps 'unsafe-inline' for Next inline scripts; no nonces), no account lockout (bot protection is Turnstile + Supabase's per-IP limits), no monitoring or error reporting. With no Turnstile site key the forms have no CAPTCHA (local dev and tests).
 - Docker's WSL disk location on the dev machine was not confirmed to be on D:.

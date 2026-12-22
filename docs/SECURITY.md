@@ -12,7 +12,7 @@
 - **Secrets:** only `.env.example` is tracked; `npm audit --omit=dev` reported 0 vulnerabilities on 2026-12-21; logs avoid passwords, keys and bank numbers.
 
 ## Not done
-- No Content-Security-Policy (needs nonces with Next inline scripts).
+- Content-Security-Policy is static (next.config.ts): host allowlist for Supabase and Cloudflare Turnstile, frame-ancestors none, object-src none; script-src keeps 'unsafe-inline' because nonces would force dynamic rendering. Anything new loaded from another origin must be added there.
 - Login, register and forgot-password use Cloudflare Turnstile when `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is set (Supabase verifies the token once CAPTCHA is enabled in its dashboard). No app-level lockout beyond that and Supabase's own per-IP limits. Turn the Supabase setting on only after the site key is deployed, or logins fail.
 - No audit log, MFA, or account deletion/export flow.
 - Not penetration-tested; not reviewed by an independent person.
