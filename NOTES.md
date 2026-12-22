@@ -28,6 +28,8 @@ Build the InvoiceFlow MVP per the approved plan:
 - 2026-12-22: PDF font is Google Sans Flex 9pt Regular+Bold (OFL, supplied by Tim). Timeburner Bold was tried first and dropped: no macron glyphs.
 - 2026-12-22: Quotes/estimates (Tim approved): separate tables (not a flag on invoices) so invoice numbering, immutability, payments and dashboard maths are untouched. Kind quote|estimate per document; tradie marks accepted/declined (no public client page); default validity 14 days (setting); own number sequence QU-; accepted quote converts to a DRAFT invoice, idempotently (quotes.converted_invoice_id; no source column on invoices). Expired quotes can't be accepted. Email limit 20/hour shared by invoices + quotes. The invoice editor/PDF/send dialog are shared via a `mode`/view-model labels.
 
+- 2026-12-23: Login abuse protection = Cloudflare Turnstile (Tim approved the vendor). Supabase verifies the token (secret lives only in the Supabase dashboard); the app only passes `captchaToken`. Gate is off unless `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is set. Widget is `interaction-only` so normal logins show nothing. Rollout order matters: deploy the site key first, then enable CAPTCHA in Supabase.
+
 ## Failed approaches
 - `npm i -D vitest@5` with `@types/node@20` → ERESOLVE (vitest 5 peers `@types/node ^22`). Fixed by `@types/node@^22`.
 
@@ -36,7 +38,7 @@ Build the InvoiceFlow MVP per the approved plan:
 
 ## Next steps
 - `npm run db:types` failed via npm on 2026-12-22 ("Must specify one of --local…"/"not running") while `npx supabase gen types typescript --schema public > src/types/database.ts` worked from bash with Docker on PATH. Use npx directly.
-Next: MVP deployed (Vercel invoice-flow-pearl.vercel.app, Supabase cloud invoice-flow, repo pushed). Open: custom SMTP + Resend for email, login rate limiting, Vercel Hobby terms. See docs/KNOWN_LIMITATIONS.md and the memory note reference-cloud-deployment.
+Next: MVP deployed at https://invoice.timlok.si (Vercel invoice-flow, Supabase cloud invoice-flow, repo pushed). Login/register/forgot-password are behind Cloudflare Turnstile (live; verified from a HAR of a real login). Open: custom SMTP + Resend for email, Vercel Hobby terms, live journey test. See docs/KNOWN_LIMITATIONS.md and the memory note reference-cloud-deployment.
 - Local Supabase config is supabase/config.jsonc (CLI now uses JSONC, not config.toml). Started with `npx supabase start -x vector,logflare,imgproxy,edge-runtime`; realtime disabled. Experimental faster stack NOT enabled (CLI suggests it; ask Tim first).
 
 ## Phase 2 design notes
