@@ -7,9 +7,9 @@ import { requireUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { uuidSchema } from "@/lib/validation/common";
 import { invoiceInputSchema } from "@/lib/validation/invoice";
-import { paymentInputSchema } from "@/lib/validation/payment";
+import { paymentInputSchema, reversePaymentSchema } from "@/lib/validation/payment";
 import { sendInvoiceSchema } from "@/lib/validation/send";
-import { recordPayment } from "@/services/payment-service";
+import { recordPayment, reversePayment } from "@/services/payment-service";
 import { sendInvoice } from "@/services/send-service";
 import { DbError, ServiceError } from "@/services/errors";
 import { cancelInvoice, deleteDraft, issueInvoice, saveDraft } from "@/services/invoice-service";
@@ -141,6 +141,22 @@ export async function recordPaymentAction(id: string, payload: unknown): Promise
   try {
     await requireUser();
     await recordPayment(await createClient(), id, parsed.data);
+  } catch (e) {
+    return { ok: false, error: message(e) };
+  }
+  revalidatePath("/invoices", "layout");
+  revalidatePath("/dashboard");
+  return { ok: true };
+}
+
+/** Reverses a recorded payment (kept in the history, marked reversed). Safe to repeat. */
+export async function reversePaymentAction(invoiceId: string, paymentId: string, payload: unknown): Promise<{ ok: boolean; error?: string }> {
+  if (!uuidSchema.safeParse(invoiceId).success || !uuidSchema.safeParse(paymentId).success) return { ok: false, error: "Payment not found." };
+  const parsed = reversePaymentSchema.safeParse(payload);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the reason." };
+  try {
+    await requireUser();
+    await reversePayment(await createClient(), invoiceId, paymentId, parsed.data);
   } catch (e) {
     return { ok: false, error: message(e) };
   }

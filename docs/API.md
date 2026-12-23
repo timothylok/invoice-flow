@@ -19,7 +19,8 @@ Money is integer cents; rates are basis points (1500 = 15%); dates `YYYY-MM-DD`.
 | `GET /invoices/:id/pdf` | PDF; `?download=1` for attachment. Not for drafts |
 | `POST /invoices/:id/send` | `{recipient_email, message?, idempotency_key}`; repeat with the same key never re-sends; 503 if email isn't configured |
 | `GET /invoices/:id/emails` | send history; each entry has `delivery` (`delivered`, `delayed`, `bounced`, `complained` or null) from the provider webhook |
-| `GET/POST /invoices/:id/payments` | list; record `{amount_minor, payment_date, payment_method, reference?, notes?, idempotency_key}` |
+| `GET/POST /invoices/:id/payments` | list (reversed ones carry `reversed_at`, `reversal_reason`); record `{amount_minor, payment_date, payment_method, reference?, notes?, idempotency_key}` |
+| `POST /invoices/:id/payments/:paymentId/reverse` | reverse a payment `{reason?}` (≤500 chars); idempotent, the first reversal stands; 404 if not yours or not on that invoice |
 | `GET /quotes` | list; `?q&status&customer_id&sort&page` (status: draft, issued, sent, accepted, declined, expired, converted) |
 | `POST /quotes` | create draft `{customer_id, kind: quote\|estimate, issue_date, expiry_date, discount_bp?, notes?, items[≤100]}` |
 | `GET/PUT/DELETE /quotes/:id` | read; replace a draft; delete a draft |

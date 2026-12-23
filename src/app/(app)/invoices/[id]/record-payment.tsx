@@ -82,7 +82,7 @@ export function RecordPayment({ invoiceId, outstandingMinor, outstandingLabel, t
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Record a payment</DialogTitle>
-          <DialogDescription>{outstandingLabel} is outstanding. Payments can&apos;t be removed once recorded.</DialogDescription>
+          <DialogDescription>{outstandingLabel} is outstanding. A payment recorded by mistake can be reversed from the history.</DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-4" noValidate>
           <Field label="Amount" inputMode="decimal" autoComplete="off" value={amount} onChange={(e) => setAmount(e.target.value)} error={errors.amount || undefined} />

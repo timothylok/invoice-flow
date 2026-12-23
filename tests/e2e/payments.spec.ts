@@ -68,4 +68,35 @@ test.describe("payments", () => {
     await page.goto("/invoices");
     await expect(page.locator("ul[aria-label=Invoices] > li:visible, tbody tr:visible").first()).toContainText("Paid");
   });
+
+  test("a mistaken payment can be reversed once, stays in the history, and the invoice can then be cancelled", async ({ page }) => {
+    await issuedInvoice(page);
+    await page.getByRole("button", { name: "Record payment" }).click();
+    await page.getByRole("dialog").getByLabel("Amount").fill("80");
+    await page.getByRole("dialog").getByRole("button", { name: "Record payment" }).click();
+    await expect(payments(page)).toHaveCount(1);
+    await expect(page.getByRole("button", { name: "Cancel invoice" })).toHaveCount(0);
+
+    // Reverse it, with a reason. A double-click still reverses exactly once.
+    await page.getByRole("button", { name: "Reverse payment of $80.00" }).click();
+    const dialog = page.getByRole("dialog");
+    await expectNoSidewaysScroll(page, "reverse dialog");
+    await dialog.getByLabel("Reason (optional)").fill("Paid the wrong invoice");
+    await dialog.getByRole("button", { name: "Reverse payment" }).dblclick();
+    await expect(dialog).toHaveCount(0);
+
+    await expect(payments(page)).toHaveCount(1); // the row stays
+    await expect(payments(page).first()).toContainText("Reversed");
+    await expect(payments(page).first()).toContainText("Paid the wrong invoice");
+    await expect(page.getByRole("button", { name: /^Reverse payment of/ })).toHaveCount(0);
+    await expect(page.getByLabel("Totals")).toContainText("$200.00"); // balance is back to the full amount
+    await expect(page.getByText("Partially paid", { exact: true })).toHaveCount(0);
+    await page.reload();
+    await expect(payments(page).first()).toContainText("Reversed");
+    await expectNoSidewaysScroll(page, "invoice with a reversed payment");
+
+    // No live payments left: it can be paid again, or cancelled.
+    await expect(page.getByRole("button", { name: "Record payment" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Cancel invoice" })).toBeVisible();
+  });
 });

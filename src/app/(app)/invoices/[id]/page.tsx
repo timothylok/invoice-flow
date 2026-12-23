@@ -120,7 +120,7 @@ async function Content({ params, searchParams }: { params: PageProps<"/invoices/
               <p className="whitespace-pre-line text-muted-foreground">{inv.payment_instructions}</p>
             </section>
           ) : null}
-          {!draft ? <PaymentHistory payments={payments} currency={inv.currency} /> : null}
+          {!draft ? <PaymentHistory payments={payments} currency={inv.currency} invoiceId={id} canReverse={inv.lifecycle_status === "issued"} /> : null}
           {!draft ? <EmailHistory events={events} /> : null}
         </div>
 

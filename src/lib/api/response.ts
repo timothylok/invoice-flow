@@ -64,6 +64,7 @@ const DB_ERRORS: Record<string, { code: ApiErrorCode; message: string }> = {
   invoice_has_no_items: { code: "validation_failed", message: "Add at least one line item." },
   invoice_total_not_positive: { code: "validation_failed", message: "The invoice total must be greater than zero." },
   invoice_has_payments: { code: "conflict", message: "An invoice with payments cannot be cancelled." },
+  payment_not_found: { code: "not_found", message: "Payment not found." },
   payment_exceeds_balance: { code: "validation_failed", message: "The payment is more than the outstanding balance." },
   payment_amount_invalid: { code: "validation_failed", message: "Enter a payment amount greater than zero." },
   payment_date_invalid: { code: "validation_failed", message: "The payment date cannot be in the future." },

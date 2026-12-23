@@ -183,14 +183,14 @@ isOneToOne: false
                   ]
                 },"payments": {
                   Row: {
-                    "amount_minor": number,"created_at": string,"id": string,"idempotency_key": string | null,"invoice_id": string,"notes": string | null,"payment_date": string,"payment_method": string,"reference": string | null
+                    "amount_minor": number,"created_at": string,"id": string,"idempotency_key": string | null,"invoice_id": string,"notes": string | null,"payment_date": string,"payment_method": string,"reference": string | null,"reversal_reason": string | null,"reversed_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_minor": number,"created_at"?: string,"id"?: string,"idempotency_key"?: string | null,"invoice_id": string,"notes"?: string | null,"payment_date": string,"payment_method": string,"reference"?: string | null
+                    "amount_minor": number,"created_at"?: string,"id"?: string,"idempotency_key"?: string | null,"invoice_id": string,"notes"?: string | null,"payment_date": string,"payment_method": string,"reference"?: string | null,"reversal_reason"?: string | null,"reversed_at"?: string | null
                   }
                   Update: {
-                    "amount_minor"?: number,"created_at"?: string,"id"?: string,"idempotency_key"?: string | null,"invoice_id"?: string,"notes"?: string | null,"payment_date"?: string,"payment_method"?: string,"reference"?: string | null
+                    "amount_minor"?: number,"created_at"?: string,"id"?: string,"idempotency_key"?: string | null,"invoice_id"?: string,"notes"?: string | null,"payment_date"?: string,"payment_method"?: string,"reference"?: string | null,"reversal_reason"?: string | null,"reversed_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -593,7 +593,9 @@ isOneToOne: false
 "notes": string | null,
 "payment_date": string,
 "payment_method": string,
-"reference": string | null
+"reference": string | null,
+"reversal_reason": string | null,
+"reversed_at": string | null
             }
                           SetofOptions: {
         from: "*"
@@ -611,6 +613,26 @@ isOneToOne: false
               "created": boolean,"event_id": string,"status": string
             }[]
                            },
+"reverse_payment":
+{ Args: { "p_payment_id": string,"p_reason"?: string }; Returns: {
+              "amount_minor": number,
+"created_at": string,
+"id": string,
+"idempotency_key": string | null,
+"invoice_id": string,
+"notes": string | null,
+"payment_date": string,
+"payment_method": string,
+"reference": string | null,
+"reversal_reason": string | null,
+"reversed_at": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "payments"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "round_half_up":
 { Args: { "x": number }; Returns: number
                            },

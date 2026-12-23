@@ -7,7 +7,7 @@
 - No credit notes: correct a mistake by cancelling (only allowed with no payments) and re-issuing.
 
 ## Product
-- **No payment reversal.** A wrongly recorded payment can't be removed, and an invoice with payments can't be cancelled.
+- **Payment reversal marks, never deletes.** A wrongly recorded payment is reversed (kept in the history, struck through, optional reason) and stops counting as received, in its original period; there is no partial reversal, no refund tracking and no un-reverse (record the payment again). An invoice with live payments still can't be cancelled: reverse them first.
 - Single user per business; no staff roles, no multi-currency conversion, no recurring invoices, reminders, or online card payments.
 - Customer picker and item picker show up to 100 entries.
 - Display status "Sent" means the email service accepted the message, not that it was delivered. Delivery, bounce and spam-complaint status appears in the email history only once the Resend webhook is configured (see DEPLOYMENT); events for messages the app did not send are dropped, and the three display states follow severity, not arrival order.

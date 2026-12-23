@@ -21,3 +21,6 @@ export const paymentInputSchema = z.object({
   idempotency_key: z.string().trim().min(8, "Missing payment key.").max(128),
 });
 export type PaymentInput = z.infer<typeof paymentInputSchema>;
+
+export const reversePaymentSchema = z.object({ reason: optionalText(500) });
+export type ReversePaymentInput = z.infer<typeof reversePaymentSchema>;
