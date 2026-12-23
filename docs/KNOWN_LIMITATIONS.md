@@ -10,7 +10,7 @@
 - **Payment reversal marks, never deletes.** A wrongly recorded payment is reversed (kept in the history, struck through, optional reason) and stops counting as received, in its original period; there is no partial reversal, no refund tracking and no un-reverse (record the payment again). An invoice with live payments still can't be cancelled: reverse them first.
 - Single user per business; no staff roles, no multi-currency conversion, no recurring invoices, reminders, or online card payments.
 - Customer picker and item picker show up to 100 entries.
-- Display status "Sent" means the email service accepted the message, not that it was delivered. Delivery, bounce and spam-complaint status appears in the email history only once the Resend webhook is configured (see DEPLOYMENT); events for messages the app did not send are dropped, and the three display states follow severity, not arrival order.
+- Display status "Sent" means the email service accepted the message, not that it was delivered. Delivery, bounce, spam-complaint, failed and suppressed status appears in the email history only once the Resend webhook is configured (see DEPLOYMENT); events for messages the app did not send are dropped, and the shown state follows severity (worst outcome wins), not arrival order.
 - A crash between recording a send and recording its outcome leaves it "In progress"; the user sends again with a new key.
 - Logos in WebP upload fine but are omitted from PDFs (react-pdf supports PNG/JPEG only).
 - Logo upload is web-only (no REST endpoint).

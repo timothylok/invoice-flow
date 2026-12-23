@@ -33,7 +33,13 @@ const KIND_BY_TYPE: Record<string, DeliveryKind> = {
   "email.delivery_delayed": "delayed",
   "email.bounced": "bounced",
   "email.complained": "complained",
+  "email.failed": "failed",
+  "email.suppressed": "suppressed",
 };
+
+/** Provider machine codes only (e.g. reached_daily_quota, OnAccountSuppressionList); anything else is dropped. */
+const CODE = /^[A-Za-z0-9_.-]{1,60}$/;
+const code = (v: string | undefined) => (v && CODE.test(v) ? v : null);
 
 const eventSchema = z.object({
   type: z.string().max(100),
@@ -41,6 +47,8 @@ const eventSchema = z.object({
   data: z.object({
     email_id: z.string().min(1).max(200),
     bounce: z.object({ type: z.string().max(40).optional(), subType: z.string().max(40).optional() }).optional(),
+    failed: z.object({ reason: z.string().max(200).optional() }).optional(),
+    suppressed: z.object({ type: z.string().max(200).optional() }).optional(),
   }),
 });
 
@@ -54,8 +62,14 @@ export function parseDeliveryEvent(json: unknown): { status: "event"; event: Del
   if (!kind) return { status: "ignored" };
   const occurredAt = new Date(parsed.data.created_at);
   if (Number.isNaN(occurredAt.getTime())) return { status: "invalid" };
-  // Bounce kind only (e.g. Permanent/General). The provider's free-text message can contain addresses: never stored.
+  // Codes only (bounce Permanent/General, failure reason, suppression type). The provider's free-text messages can
+  // contain addresses: never stored.
   const b = parsed.data.data.bounce;
-  const detail = kind === "bounced" && b ? [b.type, b.subType].filter(Boolean).join("/") || null : null;
+  const d = parsed.data.data;
+  const detail =
+    kind === "bounced" && b ? [b.type, b.subType].filter(Boolean).join("/") || null
+    : kind === "failed" ? code(d.failed?.reason)
+    : kind === "suppressed" ? code(d.suppressed?.type)
+    : null;
   return { status: "event", event: { kind, messageId: parsed.data.data.email_id, occurredAt, detail } };
 }

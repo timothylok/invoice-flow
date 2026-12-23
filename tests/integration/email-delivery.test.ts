@@ -129,6 +129,21 @@ describe("recording events", () => {
     const list = await call(quoteEmails.GET, ta, { base: "quotes", id: quoteId });
     expect(list.json.data[0]).toMatchObject({ status: "accepted", delivery: "delivered" });
   });
+  it("records failed and suppressed sends with only the provider code, and they outrank a delivered event", async () => {
+    const supp = await hook("", quoteMsg, { body: JSON.stringify({ type: "email.suppressed", created_at: new Date().toISOString(), data: { email_id: quoteMsg, suppressed: { type: "OnAccountSuppressionList", message: "Suppressed sending to secret@example.com" } } }) });
+    expect(supp.json.data!.result).toBe("recorded");
+    const list = await call(quoteEmails.GET, ta, { base: "quotes", id: quoteId });
+    expect(list.json.data[0].delivery).toBe("suppressed"); // the earlier delivered event does not hide it
+    const rows = await rowsFor(quoteMsg);
+    expect(rows.find((r) => r.kind === "suppressed")!.detail).toBe("OnAccountSuppressionList");
+    expect(JSON.stringify(rows)).not.toContain("secret@example.com");
+
+    const failed = await hook("", invoiceMsg, { body: JSON.stringify({ type: "email.failed", created_at: new Date().toISOString(), data: { email_id: invoiceMsg, failed: { reason: "reached_daily_quota" } } }) });
+    expect(failed.json.data!.result).toBe("recorded");
+    expect((await rowsFor(invoiceMsg)).find((r) => r.kind === "failed")!.detail).toBe("reached_daily_quota");
+    // A bounce was already recorded for this invoice send, and still wins.
+    expect((await call(invoiceEmails.GET, ta, { base: "invoices", id: invoiceId })).json.data[0].delivery).toBe("bounced");
+  });
   it("stores nothing for a message that is not one of ours, and ignores untracked event types", async () => {
     const unknown = `re-unknown-${randomUUID()}`;
     expect((await hook("email.delivered", unknown)).json.data!.result).toBe("unmatched");
@@ -153,7 +168,7 @@ describe("tenant isolation and privileges", () => {
       expect((await client.from("email_delivery_events").delete().eq("provider_message_id", invoiceMsg)).data ?? []).toEqual([]);
     }
     // Rejected writes left the stored events untouched.
-    expect((await rowsFor(invoiceMsg)).map((r) => r.kind).sort()).toEqual(["bounced", "delayed", "delivered"]);
+    expect((await rowsFor(invoiceMsg)).map((r) => r.kind).sort()).toEqual(["bounced", "delayed", "delivered", "failed"]);
     expect((await admin.rpc("record_email_delivery_event", args)).error).toBeNull();
   });
 });

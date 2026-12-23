@@ -63,6 +63,15 @@ describe("parseDeliveryEvent", () => {
     expect(r).toMatchObject({ status: "event", event: { detail: "Permanent/General" } });
     expect(JSON.stringify(r)).not.toContain("someone@example.com");
   });
+  it("maps failed and suppressed sends, keeping only the provider's machine code", () => {
+    expect(parseDeliveryEvent(ev("email.failed", { failed: { reason: "reached_daily_quota" } }))).toMatchObject({ status: "event", event: { kind: "failed", detail: "reached_daily_quota" } });
+    const s = parseDeliveryEvent(ev("email.suppressed", { suppressed: { type: "OnAccountSuppressionList", message: "Suppressed sending to someone@example.com" } }));
+    expect(s).toMatchObject({ status: "event", event: { kind: "suppressed", detail: "OnAccountSuppressionList" } });
+    expect(JSON.stringify(s)).not.toContain("someone@example.com");
+    // Anything that is not a short code is dropped, never stored.
+    expect(parseDeliveryEvent(ev("email.failed", { failed: { reason: "could not send to someone@example.com" } }))).toMatchObject({ event: { kind: "failed", detail: null } });
+    expect(parseDeliveryEvent(ev("email.failed"))).toMatchObject({ event: { kind: "failed", detail: null } });
+  });
   it("ignores valid events we do not track", () => {
     expect(parseDeliveryEvent(ev("email.sent"))).toEqual({ status: "ignored" });
     expect(parseDeliveryEvent(ev("email.opened"))).toEqual({ status: "ignored" });
@@ -86,12 +95,17 @@ describe("deliveryState", () => {
   it("is null with no events", () => {
     expect(deliveryState([])).toBeNull();
   });
-  it("is the same whatever order events arrive in: bounced > complained > delivered > delayed", () => {
+  it("is the same whatever order events arrive in: bounced > suppressed > failed > complained > delivered > delayed", () => {
     const cases: [DeliveryKind[], DeliveryKind][] = [
       [["delayed", "delivered"], "delivered"],
       [["delivered", "bounced"], "bounced"],
       [["delivered", "complained"], "complained"],
       [["delayed", "delivered", "complained", "bounced"], "bounced"],
+      [["delivered", "failed"], "failed"],
+      [["delivered", "suppressed"], "suppressed"],
+      [["complained", "failed"], "failed"],
+      [["failed", "suppressed"], "suppressed"],
+      [["suppressed", "bounced", "delayed"], "bounced"],
     ];
     for (const [kinds, expected] of cases) for (const p of perms(kinds)) expect(deliveryState(p)).toBe(expected);
   });

@@ -9,6 +9,7 @@ Migrations in `supabase/migrations/` (applied in order; applied to local and to 
 | `…03_payment_idempotency` | `payments.idempotency_key`, new `record_payment` signature |
 | `…04_dashboard_metrics` | `dashboard_metrics(p_from, p_to)` (SECURITY INVOKER) |
 | `20261224000001_payment_reversal` | `payments.reversed_at`/`reversal_reason`; `reverse_payment(payment_id, reason)` (SECURITY DEFINER, authenticated only; locks the invoice, subtracts from `amount_paid_minor`, idempotent); `dashboard_metrics` received now excludes reversed payments. Invariant: `amount_paid_minor` = sum of non-reversed payments |
+| `20261224000002_email_failed_suppressed` | `email_delivery_events.kind` also allows `failed` and `suppressed`; `record_email_delivery_event` accepts them (same signature and grants) |
 | `20261223000001_email_delivery_events` | `email_delivery_events` (provider delivered/delayed/bounced/complained per send; unique provider event id; RLS select for the owning business only) and `record_email_delivery_event` (SECURITY DEFINER, executable by `service_role` only); message-id indexes on both send-event tables |
 | `20261222000001_quotes` | quotes/estimates: `quotes`, `quote_items`, `quote_email_events`, `quote_summaries`, quote RPCs; business `quote_prefix`, `next_quote_number`, `default_quote_validity_days` (14); shared email rate limit |
 
