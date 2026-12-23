@@ -65,6 +65,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"email_delivery_events": {
+                  Row: {
+                    "business_id": string,"created_at": string,"detail": string | null,"id": string,"invoice_email_event_id": string | null,"kind": string,"occurred_at": string,"provider_event_id": string,"provider_message_id": string,"quote_email_event_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "business_id": string,"created_at"?: string,"detail"?: string | null,"id"?: string,"invoice_email_event_id"?: string | null,"kind": string,"occurred_at": string,"provider_event_id": string,"provider_message_id": string,"quote_email_event_id"?: string | null
+                  }
+                  Update: {
+                    "business_id"?: string,"created_at"?: string,"detail"?: string | null,"id"?: string,"invoice_email_event_id"?: string | null,"kind"?: string,"occurred_at"?: string,"provider_event_id"?: string,"provider_message_id"?: string,"quote_email_event_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "email_delivery_events_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: false
+      referencedRelation: "businesses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "email_delivery_events_invoice_email_event_id_fkey"
+      columns: ["invoice_email_event_id"]
+isOneToOne: false
+      referencedRelation: "invoice_email_events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "email_delivery_events_quote_email_event_id_fkey"
+      columns: ["quote_email_event_id"]
+isOneToOne: false
+      referencedRelation: "quote_email_events"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"invoice_email_events": {
                   Row: {
                     "business_id": string,"created_at": string,"error_message": string | null,"id": string,"idempotency_key": string,"invoice_id": string,"message": string | null,"provider_message_id": string | null,"recipient_email": string,"status": string
@@ -547,6 +579,9 @@ isOneToOne: false
                            },
 "recent_email_count":
 { Args: { "p_business_id": string }; Returns: number
+                           },
+"record_email_delivery_event":
+{ Args: { "p_detail"?: string,"p_kind": string,"p_occurred_at": string,"p_provider_event_id": string,"p_provider_message_id": string }; Returns: string
                            },
 "record_payment":
 { Args: { "p_amount_minor": number,"p_idempotency_key"?: string,"p_invoice_id": string,"p_notes"?: string,"p_payment_date": string,"p_payment_method": string,"p_reference"?: string }; Returns: {

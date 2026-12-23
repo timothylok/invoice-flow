@@ -1,11 +1,12 @@
 # Security
 
 ## Controls
-- **Isolation:** RLS on every table; user-scoped Supabase client on every request; the secret key never runs in request paths. Tests prove user B gets 404/empty on every route and function.
+- **Isolation:** RLS on every table; user-scoped Supabase client on every request; the Supabase secret key runs in exactly one request path, the Resend webhook (`createAdminClient`, used only to call `record_email_delivery_event`, which only the service role can execute); everything with a user session uses the RLS-scoped client. Tests prove user B gets 404/empty on every route and function.
 - **Auth:** Supabase Auth; `proxy.ts` is default-deny; identity from verified claims; Bearer tokens verified with `auth.getUser`. Open-redirect-safe `next` handling.
 - **Integrity:** totals/numbers/status/payments only via SQL functions; issued invoices frozen; client-sent totals ignored; unique + check constraints.
 - **Idempotency:** send and payment keys; 20 sends/business/hour.
 - **Input:** Zod at every boundary; SQL via the client library (no string SQL; search input escaped); ids validated as UUIDs.
+- **Webhook:** `POST /api/v1/webhooks/resend` accepts nothing without a valid Svix signature (HMAC-SHA256, constant-time compare, 5-minute window, 64 KB cap); unconfigured = 503; the provider event id is unique so replays store nothing; events for messages we did not send are dropped; bounce free text is never stored. Delivery rows are readable only by the owning business and writable by no user.
 - **Email:** fixed From address, business email as Reply-To; header-injection characters stripped; HTML body escaped; no bank details in the body; provider errors sanitised before storing.
 - **Files:** logos checked by magic bytes, SVG refused, private bucket, size limit. PDFs rendered on demand, never stored.
 - **Headers:** nosniff, frame deny, referrer policy, permissions policy, HSTS, and an enforcing static CSP (tested; CSP checked live with Turnstile, signup and password-reset links).

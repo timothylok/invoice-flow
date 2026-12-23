@@ -18,7 +18,7 @@ Money is integer cents; rates are basis points (1500 = 15%); dates `YYYY-MM-DD`.
 | `POST /invoices/:id/cancel` | cancel (no payments allowed) |
 | `GET /invoices/:id/pdf` | PDF; `?download=1` for attachment. Not for drafts |
 | `POST /invoices/:id/send` | `{recipient_email, message?, idempotency_key}`; repeat with the same key never re-sends; 503 if email isn't configured |
-| `GET /invoices/:id/emails` | send history |
+| `GET /invoices/:id/emails` | send history; each entry has `delivery` (`delivered`, `delayed`, `bounced`, `complained` or null) from the provider webhook |
 | `GET/POST /invoices/:id/payments` | list; record `{amount_minor, payment_date, payment_method, reference?, notes?, idempotency_key}` |
 | `GET /quotes` | list; `?q&status&customer_id&sort&page` (status: draft, issued, sent, accepted, declined, expired, converted) |
 | `POST /quotes` | create draft `{customer_id, kind: quote\|estimate, issue_date, expiry_date, discount_bp?, notes?, items[≤100]}` |
@@ -26,6 +26,7 @@ Money is integer cents; rates are basis points (1500 = 15%); dates `YYYY-MM-DD`.
 | `POST /quotes/:id/issue` | finalise: allocate quote number (own sequence), snapshot, freeze |
 | `POST /quotes/:id/decision` | `{decision: accepted\|declined}`; same answer again is a no-op; expired quotes can't be accepted |
 | `POST /quotes/:id/convert` | accepted quote → draft invoice `{invoice_id}`; repeats return the same invoice |
+| `POST /webhooks/resend` | **Not for clients.** Resend delivery events, authenticated by Svix signature (`svix-id`/`svix-timestamp`/`svix-signature`, 5-minute window), no session. Replays are harmless. 401 bad signature, 503 not configured |
 | `GET /quotes/:id/pdf`, `POST /quotes/:id/send`, `GET /quotes/:id/emails` | as for invoices (send limit shared with invoices) |
 | `GET /dashboard` | `?period=fy\|last_fy\|month\|last12\|all` |
 

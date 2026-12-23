@@ -25,11 +25,12 @@ npm run dev                                                   # http://localhost
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | yes | Supabase API URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | yes | `sb_publishable_…` key; safe for browsers, RLS still applies |
-| `SUPABASE_SECRET_KEY` | tests only | Used to seed test users. Never used in request paths. Never `NEXT_PUBLIC_` |
+| `SUPABASE_SECRET_KEY` | tests; production webhook | Seeds test users. In production it is used by exactly one route, the Resend webhook (`/api/v1/webhooks/resend`), to call one service-role-only function. Never `NEXT_PUBLIC_` |
 | `NEXT_PUBLIC_APP_URL` | yes | Public base URL (auth redirects) |
 | `EMAIL_PROVIDER` | no | `resend`, `mock` or `disabled`. Default: `resend` if `RESEND_API_KEY` is set, else `disabled` |
 | `RESEND_API_KEY` | for real email | Resend API key |
 | `RESEND_FROM_EMAIL` | for real email | Bare sender address on a domain verified in Resend, e.g. `invoices@example.com`. No display name: the business name is added automatically, and `Name <address>` here makes Resend reject the message (422) |
+| `RESEND_WEBHOOK_SECRET` | for delivery status | Resend webhook signing secret (`whsec_…`). Without it, or without `SUPABASE_SECRET_KEY`, the webhook returns 503 and invoices just show "Accepted by email service" |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | production | Cloudflare Turnstile site key for the auth forms; leave empty locally. Enable CAPTCHA in Supabase (Authentication > Attack Protection) only after this is deployed |
 
 Only `.env.example` is tracked. `.env.local` is git-ignored.

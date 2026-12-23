@@ -2,6 +2,7 @@ import "server-only";
 import { buildInvoiceViewModel, type InvoiceViewModel } from "@/features/invoices/domain";
 import { buildQuoteViewModel } from "@/features/quotes/domain";
 import { getEmailProvider, getFromAddress, EmailSendError, type EmailProvider } from "@/lib/email";
+import { deliveryState, type DeliveryKind } from "@/lib/email/delivery";
 import { renderInvoiceEmail, renderQuoteEmail } from "@/lib/email/template";
 import { renderInvoicePdf } from "@/lib/pdf/invoice-pdf";
 import { loadLogoForPdf } from "@/lib/pdf/logo";
@@ -12,7 +13,9 @@ import { getQuote } from "./quote-service";
 import type { Db } from "./types";
 import type { Tables } from "@/types/database";
 
-export type EmailEvent = Tables<"invoice_email_events">;
+/** `delivery` is what the provider reported after accepting the message (null: nothing reported yet). */
+export type EmailEvent = Tables<"invoice_email_events"> & { delivery: DeliveryKind | null };
+export type QuoteEmailEvent = Tables<"quote_email_events"> & { delivery: DeliveryKind | null };
 export type SendResult = { event_id: string; status: "requested" | "accepted" | "failed"; duplicate: boolean };
 
 export function pdfFilename(number: string | null): string {
@@ -138,7 +141,27 @@ export async function buildQuotePdf(db: Db, id: string) {
   return { vm, quote, pdf: await renderInvoicePdf(vm, logo) };
 }
 
-export async function listQuoteEmailEvents(db: Db, quoteId: string): Promise<Tables<"quote_email_events">[]> {
+/** Adds each send's delivery state. Read through the caller's client: RLS only returns their own business's rows. */
+async function withDelivery<T extends { id: string }>(
+  db: Db,
+  rows: T[],
+  column: "invoice_email_event_id" | "quote_email_event_id",
+): Promise<(T & { delivery: DeliveryKind | null })[]> {
+  if (rows.length === 0) return [];
+  const { data, error } = await db
+    .from("email_delivery_events")
+    .select("invoice_email_event_id, quote_email_event_id, kind")
+    .in(column, rows.map((r) => r.id));
+  throwDb(error);
+  const kindsByEvent = new Map<string, DeliveryKind[]>();
+  for (const d of data ?? []) {
+    const id = d[column];
+    if (id) kindsByEvent.set(id, [...(kindsByEvent.get(id) ?? []), d.kind as DeliveryKind]);
+  }
+  return rows.map((r) => ({ ...r, delivery: deliveryState(kindsByEvent.get(r.id) ?? []) }));
+}
+
+export async function listQuoteEmailEvents(db: Db, quoteId: string): Promise<QuoteEmailEvent[]> {
   const { data, error } = await db
     .from("quote_email_events")
     .select("*")
@@ -146,7 +169,7 @@ export async function listQuoteEmailEvents(db: Db, quoteId: string): Promise<Tab
     .order("created_at", { ascending: false })
     .limit(50);
   throwDb(error);
-  return data ?? [];
+  return withDelivery(db, data ?? [], "quote_email_event_id");
 }
 
 export async function listEmailEvents(db: Db, invoiceId: string): Promise<EmailEvent[]> {
@@ -157,5 +180,5 @@ export async function listEmailEvents(db: Db, invoiceId: string): Promise<EmailE
     .order("created_at", { ascending: false })
     .limit(50);
   throwDb(error);
-  return data ?? [];
+  return withDelivery(db, data ?? [], "invoice_email_event_id");
 }

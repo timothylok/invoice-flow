@@ -8,6 +8,7 @@ Migrations in `supabase/migrations/` (applied in order; applied to local and to 
 | `…02_invoice_engine` | `recalc_draft_totals`, `save_draft_invoice`, stricter `issue_invoice` (snapshots) |
 | `…03_payment_idempotency` | `payments.idempotency_key`, new `record_payment` signature |
 | `…04_dashboard_metrics` | `dashboard_metrics(p_from, p_to)` (SECURITY INVOKER) |
+| `20261223000001_email_delivery_events` | `email_delivery_events` (provider delivered/delayed/bounced/complained per send; unique provider event id; RLS select for the owning business only) and `record_email_delivery_event` (SECURITY DEFINER, executable by `service_role` only); message-id indexes on both send-event tables |
 | `20261222000001_quotes` | quotes/estimates: `quotes`, `quote_items`, `quote_email_events`, `quote_summaries`, quote RPCs; business `quote_prefix`, `next_quote_number`, `default_quote_validity_days` (14); shared email rate limit |
 
 ## Tables
