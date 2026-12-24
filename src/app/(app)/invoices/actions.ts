@@ -10,6 +10,8 @@ import { invoiceInputSchema } from "@/lib/validation/invoice";
 import { paymentInputSchema, reversePaymentSchema } from "@/lib/validation/payment";
 import { sendInvoiceSchema } from "@/lib/validation/send";
 import { recordPayment, reversePayment } from "@/services/payment-service";
+import { creditNoteInputSchema } from "@/lib/validation/credit-note";
+import { issueCreditNote } from "@/services/credit-note-service";
 import { sendInvoice } from "@/services/send-service";
 import { DbError, ServiceError } from "@/services/errors";
 import { cancelInvoice, deleteDraft, issueInvoice, saveDraft } from "@/services/invoice-service";
@@ -157,6 +159,28 @@ export async function reversePaymentAction(invoiceId: string, paymentId: string,
   try {
     await requireUser();
     await reversePayment(await createClient(), invoiceId, paymentId, parsed.data);
+  } catch (e) {
+    return { ok: false, error: message(e) };
+  }
+  revalidatePath("/invoices", "layout");
+  revalidatePath("/dashboard");
+  return { ok: true };
+}
+
+export type IssueCreditNoteResult = { ok: boolean; error?: string; fieldErrors?: Record<string, string> };
+
+/** Issues a numbered credit note against an issued invoice. Safe to repeat with the same key. */
+export async function issueCreditNoteAction(invoiceId: string, payload: unknown): Promise<IssueCreditNoteResult> {
+  if (!uuidSchema.safeParse(invoiceId).success) return { ok: false, error: "Invoice not found." };
+  const parsed = creditNoteInputSchema.safeParse(payload);
+  if (!parsed.success) {
+    const fieldErrors: Record<string, string> = {};
+    for (const i of parsed.error.issues) fieldErrors[i.path.join(".")] ??= i.message;
+    return { ok: false, error: "Check the highlighted fields.", fieldErrors };
+  }
+  try {
+    await requireUser();
+    await issueCreditNote(await createClient(), invoiceId, parsed.data);
   } catch (e) {
     return { ok: false, error: message(e) };
   }

@@ -18,6 +18,8 @@ export type ViewModelInvoice = {
   tax_minor: number;
   total_minor: number;
   amount_paid_minor: number;
+  /** Total of credit notes against this invoice (0 for quotes). */
+  credited_minor?: number;
   notes: string | null;
   payment_instructions: string | null;
   customer_name?: string | null;
@@ -59,6 +61,7 @@ export type InvoiceViewModel = {
   totals: TotalRow[];
   amountDue: string;
   notes: string | null;
+  notesLabel: string;
   paymentInstructions: string | null;
   bank: { accountName: string | null; accountNumber: string } | null;
 };
@@ -80,10 +83,12 @@ export function buildInvoiceViewModel(inv: ViewModelInvoice, items: ViewModelIte
   }
   if (gst) totals.push({ key: "gst", label: `GST ${bpToPercentInput(inv.tax_rate_bp)}%`, value: money(inv.tax_minor) });
   totals.push({ key: "total", label: gst ? "Total (incl. GST)" : "Total", value: money(inv.total_minor), emphasis: true });
+  const credited = inv.credited_minor ?? 0;
+  if (credited > 0) totals.push({ key: "credited", label: "Credited", value: `-${money(credited)}`, muted: true });
   if (inv.amount_paid_minor > 0) totals.push({ key: "paid", label: "Paid", value: `-${money(inv.amount_paid_minor)}`, muted: true });
 
   const cancelled = inv.lifecycle_status === "cancelled";
-  const outstanding = cancelled ? 0 : inv.total_minor - inv.amount_paid_minor;
+  const outstanding = cancelled ? 0 : inv.total_minor - credited - inv.amount_paid_minor;
   const accountNumber = text(biz.bank_account_number);
 
   return {
@@ -91,7 +96,7 @@ export function buildInvoiceViewModel(inv: ViewModelInvoice, items: ViewModelIte
     issueLabel: "Issue date",
     dueLabel: "Due date",
     partyLabel: "Bill to",
-    amountDueLabel: "Amount due",
+    amountDueLabel: outstanding < 0 ? "Credit owed to customer" : "Amount due",
     terms: null,
     number: inv.invoice_number,
     cancelled,
@@ -121,8 +126,9 @@ export function buildInvoiceViewModel(inv: ViewModelInvoice, items: ViewModelIte
       total: money(i.line_total_minor),
     })),
     totals,
-    amountDue: money(outstanding),
+    amountDue: money(Math.abs(outstanding)),
     notes: text(inv.notes),
+    notesLabel: "Notes",
     paymentInstructions: text(inv.payment_instructions),
     bank: accountNumber ? { accountName: text(biz.bank_account_name), accountNumber } : null,
   };

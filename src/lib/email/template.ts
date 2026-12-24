@@ -14,7 +14,7 @@ export function renderInvoiceEmail(vm: InvoiceViewModel, personalMessage: string
     "",
     ...(personalMessage ? [personalMessage.trim(), ""] : []),
     `Please find invoice ${vm.number ?? ""} attached.`,
-    `Amount due: ${vm.amountDue}`,
+    `${vm.amountDueLabel ?? "Amount due"}: ${vm.amountDue}`,
     `Due date: ${vm.dueDate}`,
     "",
     `Thanks,`,
@@ -26,7 +26,7 @@ export function renderInvoiceEmail(vm: InvoiceViewModel, personalMessage: string
     `<p>Hi ${escapeHtml(vm.buyer.name)},</p>` +
     (personalMessage ? `<p style="white-space:pre-line">${escapeHtml(personalMessage.trim())}</p>` : "") +
     `<p>Please find invoice <strong>${escapeHtml(vm.number ?? "")}</strong> attached.</p>` +
-    `<p>Amount due: <strong>${escapeHtml(vm.amountDue)}</strong><br>Due date: ${escapeHtml(vm.dueDate)}</p>` +
+    `<p>${escapeHtml(vm.amountDueLabel ?? "Amount due")}: <strong>${escapeHtml(vm.amountDue)}</strong><br>Due date: ${escapeHtml(vm.dueDate)}</p>` +
     `<p>Thanks,<br>${escapeHtml(vm.seller.name)}</p></div>`;
   return { subject, text, html };
 }

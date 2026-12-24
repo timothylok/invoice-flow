@@ -141,3 +141,18 @@ describe("buildInvoiceViewModel", () => {
     expect(cancelled.amountDue).toBe("$0.00");
   });
 });
+
+describe("deriveDisplayStatus with credit notes", () => {
+  const t = "2027-01-10";
+  it("shows credited, credit owed, and paid on the reduced balance", () => {
+    expect(deriveDisplayStatus({ ...base, credited_minor: 10000 }, t)).toBe("credited");
+    expect(deriveDisplayStatus({ ...base, credited_minor: 10000 }, "2030-01-01")).toBe("credited"); // never overdue
+    expect(deriveDisplayStatus({ ...base, credited_minor: 4000 }, t)).toBe("issued");
+    expect(deriveDisplayStatus({ ...base, credited_minor: 4000, amount_paid_minor: 6000 }, t)).toBe("paid");
+    expect(deriveDisplayStatus({ ...base, credited_minor: 4000, amount_paid_minor: 3000 }, t)).toBe("partially_paid");
+    expect(deriveDisplayStatus({ ...base, credited_minor: 4000, amount_paid_minor: 10000 }, t)).toBe("credit_owed");
+    expect(deriveDisplayStatus({ ...base, credited_minor: 4000, amount_paid_minor: 3000 }, "2027-02-01")).toBe("overdue");
+    expect(deriveDisplayStatus({ ...base, credited_minor: 10000, amount_paid_minor: 10000 }, t)).toBe("credit_owed");
+    expect(deriveDisplayStatus({ ...base, lifecycle_status: "cancelled", credited_minor: 5 }, t)).toBe("cancelled");
+  });
+});

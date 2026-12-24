@@ -11,6 +11,8 @@ Live setup notes: pushing to `main` auto-deploys to production. Production env h
 
 Delivery status (bounce/delivered), added 2026-12-23, needs: (1) migration `20261223000001_email_delivery_events` is applied to the cloud database (done 2026-12-23 with `supabase db push --linked`; anon is denied on the function and table); (2) in Resend > Webhooks add `https://invoice.timlok.si/api/v1/webhooks/resend` with events delivered, delivery delayed, bounced, complained (and failed, suppressed since 2026-12-24); (3) put the webhook signing secret into Vercel Production as `RESEND_WEBHOOK_SECRET` and add `SUPABASE_SECRET_KEY` (the person who owns the keys does both; never paste them in chat); (4) redeploy. All four are done (2026-12-23) and verified with a real send; without any one of them the route returns 503 and nothing changes for users.
 
+Migrations applied to the cloud database so far (via `supabase db push --linked`, dry run first): the five initial ones, `20261223000001` email delivery events, `20261224000001` payment reversal, `20261224000002` failed/suppressed, `20261225000001` credit notes. Apply a new migration before deploying code that needs it.
+
 Build facts: `npm run build` succeeds with placeholder Supabase values and no secret/email keys (verified); it fails fast with a clear error if the Supabase URL/key are missing entirely.
 
 Before going commercial: confirm Vercel's plan terms for commercial use (Hobby terms not verified), Resend limits (free tier ~3,000/month, 100/day at time of research), and see KNOWN_LIMITATIONS.

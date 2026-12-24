@@ -4,7 +4,7 @@
 Browser/mobile client → Next.js (pages, server actions, `/api/v1` route handlers) → services → Supabase Postgres (RLS + SQL functions). One service layer feeds both the web UI and the REST API, so a future Expo app gets identical behaviour.
 
 ## Principles
-- **The database is the authority for money and state.** Totals, invoice numbers, status changes and payments are computed/enforced in SQL (`recalc_draft_totals`, `issue_invoice`, `cancel_invoice`, `record_payment`, request/finish send). TypeScript `calculateTotals` exists only for the live preview; integration tests prove it matches SQL on edge cases and random invoices. Change both together.
+- **The database is the authority for money and state.** Totals, invoice numbers, status changes and payments are computed/enforced in SQL (`recalc_draft_totals`, `issue_invoice`, `cancel_invoice`, `record_payment`, `reverse_payment`, `issue_credit_note`, request/finish send). TypeScript `calculateTotals` exists only for the live preview; integration tests prove it matches SQL on edge cases and random invoices. Change both together.
 - **Tenant isolation by RLS.** Every request runs as the signed-in user with the publishable key. The secret key is used only in tests. Ownership is checked in policies and in every SECURITY DEFINER function.
 - **Money** is integer minor units; GST rate in basis points; half-up rounding; quantity in thousandths. No floats.
 - **Status model.** Stored: `lifecycle_status` (draft | issued | cancelled) and `delivery_status` (not_sent | send_requested | accepted | failed). Displayed status (paid, partially paid, overdue, sent…) is derived by the `invoice_summaries` view and mirrored by `deriveDisplayStatus`. "Today" is Pacific/Auckland.

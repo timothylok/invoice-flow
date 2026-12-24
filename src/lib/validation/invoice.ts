@@ -3,7 +3,7 @@ import { isIsoDate } from "@/lib/dates";
 import { MAX_MINOR } from "@/lib/money";
 import { optionalText, requiredText } from "./common";
 
-export const INVOICE_STATUSES = ["draft", "issued", "sent", "partially_paid", "paid", "overdue", "cancelled"] as const;
+export const INVOICE_STATUSES = ["draft", "issued", "sent", "partially_paid", "paid", "overdue", "credit_owed", "credited", "cancelled"] as const;
 export const INVOICE_SORTS = ["newest", "oldest", "due_soon", "amount_high", "amount_low", "number"] as const;
 
 const isoDate = (msg: string) => z.string(msg).refine(isIsoDate, msg);

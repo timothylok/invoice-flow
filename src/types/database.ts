@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "businesses": {
                   Row: {
-                    "address": string | null,"bank_account_name": string | null,"bank_account_number": string | null,"contact_person": string | null,"created_at": string,"currency": string,"default_payment_terms": number,"default_quote_validity_days": number,"email": string | null,"gst_number": string | null,"gst_rate_bp": number,"gst_registered": boolean,"id": string,"invoice_prefix": string,"logo_path": string | null,"name": string,"next_invoice_number": number,"next_quote_number": number,"owner_id": string,"payment_instructions": string | null,"phone": string | null,"quote_prefix": string,"updated_at": string,"website": string | null
+                    "address": string | null,"bank_account_name": string | null,"bank_account_number": string | null,"contact_person": string | null,"created_at": string,"credit_note_prefix": string,"currency": string,"default_payment_terms": number,"default_quote_validity_days": number,"email": string | null,"gst_number": string | null,"gst_rate_bp": number,"gst_registered": boolean,"id": string,"invoice_prefix": string,"logo_path": string | null,"name": string,"next_credit_note_number": number,"next_invoice_number": number,"next_quote_number": number,"owner_id": string,"payment_instructions": string | null,"phone": string | null,"quote_prefix": string,"updated_at": string,"website": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"bank_account_name"?: string | null,"bank_account_number"?: string | null,"contact_person"?: string | null,"created_at"?: string,"currency"?: string,"default_payment_terms"?: number,"default_quote_validity_days"?: number,"email"?: string | null,"gst_number"?: string | null,"gst_rate_bp"?: number,"gst_registered"?: boolean,"id"?: string,"invoice_prefix"?: string,"logo_path"?: string | null,"name": string,"next_invoice_number"?: number,"next_quote_number"?: number,"owner_id": string,"payment_instructions"?: string | null,"phone"?: string | null,"quote_prefix"?: string,"updated_at"?: string,"website"?: string | null
+                    "address"?: string | null,"bank_account_name"?: string | null,"bank_account_number"?: string | null,"contact_person"?: string | null,"created_at"?: string,"credit_note_prefix"?: string,"currency"?: string,"default_payment_terms"?: number,"default_quote_validity_days"?: number,"email"?: string | null,"gst_number"?: string | null,"gst_rate_bp"?: number,"gst_registered"?: boolean,"id"?: string,"invoice_prefix"?: string,"logo_path"?: string | null,"name": string,"next_credit_note_number"?: number,"next_invoice_number"?: number,"next_quote_number"?: number,"owner_id": string,"payment_instructions"?: string | null,"phone"?: string | null,"quote_prefix"?: string,"updated_at"?: string,"website"?: string | null
                   }
                   Update: {
-                    "address"?: string | null,"bank_account_name"?: string | null,"bank_account_number"?: string | null,"contact_person"?: string | null,"created_at"?: string,"currency"?: string,"default_payment_terms"?: number,"default_quote_validity_days"?: number,"email"?: string | null,"gst_number"?: string | null,"gst_rate_bp"?: number,"gst_registered"?: boolean,"id"?: string,"invoice_prefix"?: string,"logo_path"?: string | null,"name"?: string,"next_invoice_number"?: number,"next_quote_number"?: number,"owner_id"?: string,"payment_instructions"?: string | null,"phone"?: string | null,"quote_prefix"?: string,"updated_at"?: string,"website"?: string | null
+                    "address"?: string | null,"bank_account_name"?: string | null,"bank_account_number"?: string | null,"contact_person"?: string | null,"created_at"?: string,"credit_note_prefix"?: string,"currency"?: string,"default_payment_terms"?: number,"default_quote_validity_days"?: number,"email"?: string | null,"gst_number"?: string | null,"gst_rate_bp"?: number,"gst_registered"?: boolean,"id"?: string,"invoice_prefix"?: string,"logo_path"?: string | null,"name"?: string,"next_credit_note_number"?: number,"next_invoice_number"?: number,"next_quote_number"?: number,"owner_id"?: string,"payment_instructions"?: string | null,"phone"?: string | null,"quote_prefix"?: string,"updated_at"?: string,"website"?: string | null
                   }
                   Relationships: [
                     {
@@ -42,6 +42,64 @@ isOneToOne: false
       columns: ["business_id"]
 isOneToOne: false
       referencedRelation: "businesses"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"credit_note_items": {
+                  Row: {
+                    "credit_note_id": string,"description": string,"id": string,"invoice_item_id": string | null,"line_total_minor": number,"quantity": number,"sort_order": number,"unit_price_minor": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "credit_note_id": string,"description": string,"id"?: string,"invoice_item_id"?: string | null,"line_total_minor": number,"quantity": number,"sort_order"?: number,"unit_price_minor": number
+                  }
+                  Update: {
+                    "credit_note_id"?: string,"description"?: string,"id"?: string,"invoice_item_id"?: string | null,"line_total_minor"?: number,"quantity"?: number,"sort_order"?: number,"unit_price_minor"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "credit_note_items_credit_note_id_fkey"
+      columns: ["credit_note_id"]
+isOneToOne: false
+      referencedRelation: "credit_notes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "credit_note_items_invoice_item_id_fkey"
+      columns: ["invoice_item_id"]
+isOneToOne: false
+      referencedRelation: "invoice_items"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"credit_notes": {
+                  Row: {
+                    "business_id": string,"business_snapshot": NonNullable<Json>,"created_at": string,"credit_date": string,"credit_note_number": string,"currency": string,"customer_snapshot": NonNullable<Json>,"discount_bp": number,"discount_minor": number,"gst_registered": boolean,"id": string,"idempotency_key": string,"invoice_id": string,"invoice_number": string,"reason": string,"subtotal_minor": number,"tax_minor": number,"tax_rate_bp": number,"total_minor": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "business_id": string,"business_snapshot": NonNullable<Json>,"created_at"?: string,"credit_date"?: string,"credit_note_number": string,"currency": string,"customer_snapshot": NonNullable<Json>,"discount_bp": number,"discount_minor": number,"gst_registered": boolean,"id"?: string,"idempotency_key": string,"invoice_id": string,"invoice_number": string,"reason": string,"subtotal_minor": number,"tax_minor": number,"tax_rate_bp": number,"total_minor": number
+                  }
+                  Update: {
+                    "business_id"?: string,"business_snapshot"?: NonNullable<Json>,"created_at"?: string,"credit_date"?: string,"credit_note_number"?: string,"currency"?: string,"customer_snapshot"?: NonNullable<Json>,"discount_bp"?: number,"discount_minor"?: number,"gst_registered"?: boolean,"id"?: string,"idempotency_key"?: string,"invoice_id"?: string,"invoice_number"?: string,"reason"?: string,"subtotal_minor"?: number,"tax_minor"?: number,"tax_rate_bp"?: number,"total_minor"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "credit_notes_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: false
+      referencedRelation: "businesses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "credit_notes_invoice_id_fkey"
+      columns: ["invoice_id"]
+isOneToOne: false
+      referencedRelation: "invoice_summaries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "credit_notes_invoice_id_fkey"
+      columns: ["invoice_id"]
+isOneToOne: false
+      referencedRelation: "invoices"
       referencedColumns: ["id"]
     }
                   ]
@@ -157,14 +215,14 @@ isOneToOne: false
                   ]
                 },"invoices": {
                   Row: {
-                    "amount_paid_minor": number,"business_id": string,"business_snapshot": Json | null,"cancelled_at": string | null,"created_at": string,"currency": string,"customer_id": string,"customer_snapshot": Json | null,"delivery_status": string,"discount_bp": number,"discount_minor": number,"due_date": string,"gst_registered": boolean,"id": string,"invoice_number": string | null,"issue_date": string,"issued_at": string | null,"lifecycle_status": string,"notes": string | null,"payment_instructions": string | null,"subtotal_minor": number,"tax_minor": number,"tax_rate_bp": number,"total_minor": number,"updated_at": string
+                    "amount_paid_minor": number,"business_id": string,"business_snapshot": Json | null,"cancelled_at": string | null,"created_at": string,"credited_minor": number,"currency": string,"customer_id": string,"customer_snapshot": Json | null,"delivery_status": string,"discount_bp": number,"discount_minor": number,"due_date": string,"gst_registered": boolean,"id": string,"invoice_number": string | null,"issue_date": string,"issued_at": string | null,"lifecycle_status": string,"notes": string | null,"payment_instructions": string | null,"subtotal_minor": number,"tax_minor": number,"tax_rate_bp": number,"total_minor": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_paid_minor"?: number,"business_id": string,"business_snapshot"?: Json | null,"cancelled_at"?: string | null,"created_at"?: string,"currency"?: string,"customer_id": string,"customer_snapshot"?: Json | null,"delivery_status"?: string,"discount_bp"?: number,"discount_minor"?: number,"due_date"?: string,"gst_registered"?: boolean,"id"?: string,"invoice_number"?: string | null,"issue_date"?: string,"issued_at"?: string | null,"lifecycle_status"?: string,"notes"?: string | null,"payment_instructions"?: string | null,"subtotal_minor"?: number,"tax_minor"?: number,"tax_rate_bp"?: number,"total_minor"?: number,"updated_at"?: string
+                    "amount_paid_minor"?: number,"business_id": string,"business_snapshot"?: Json | null,"cancelled_at"?: string | null,"created_at"?: string,"credited_minor"?: number,"currency"?: string,"customer_id": string,"customer_snapshot"?: Json | null,"delivery_status"?: string,"discount_bp"?: number,"discount_minor"?: number,"due_date"?: string,"gst_registered"?: boolean,"id"?: string,"invoice_number"?: string | null,"issue_date"?: string,"issued_at"?: string | null,"lifecycle_status"?: string,"notes"?: string | null,"payment_instructions"?: string | null,"subtotal_minor"?: number,"tax_minor"?: number,"tax_rate_bp"?: number,"total_minor"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "amount_paid_minor"?: number,"business_id"?: string,"business_snapshot"?: Json | null,"cancelled_at"?: string | null,"created_at"?: string,"currency"?: string,"customer_id"?: string,"customer_snapshot"?: Json | null,"delivery_status"?: string,"discount_bp"?: number,"discount_minor"?: number,"due_date"?: string,"gst_registered"?: boolean,"id"?: string,"invoice_number"?: string | null,"issue_date"?: string,"issued_at"?: string | null,"lifecycle_status"?: string,"notes"?: string | null,"payment_instructions"?: string | null,"subtotal_minor"?: number,"tax_minor"?: number,"tax_rate_bp"?: number,"total_minor"?: number,"updated_at"?: string
+                    "amount_paid_minor"?: number,"business_id"?: string,"business_snapshot"?: Json | null,"cancelled_at"?: string | null,"created_at"?: string,"credited_minor"?: number,"currency"?: string,"customer_id"?: string,"customer_snapshot"?: Json | null,"delivery_status"?: string,"discount_bp"?: number,"discount_minor"?: number,"due_date"?: string,"gst_registered"?: boolean,"id"?: string,"invoice_number"?: string | null,"issue_date"?: string,"issued_at"?: string | null,"lifecycle_status"?: string,"notes"?: string | null,"payment_instructions"?: string | null,"subtotal_minor"?: number,"tax_minor"?: number,"tax_rate_bp"?: number,"total_minor"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -322,7 +380,7 @@ isOneToOne: false
           Views: {
             "invoice_summaries": {
                   Row: {
-                    "amount_paid_minor": number,"business_id": string,"business_snapshot": Json | null,"cancelled_at": string | null,"created_at": string,"currency": string,"customer_id": string,"customer_name": string,"customer_snapshot": Json | null,"delivery_status": string,"discount_bp": number,"discount_minor": number,"display_status": string | null,"due_date": string,"gst_registered": boolean,"id": string,"invoice_number": string | null,"issue_date": string,"issued_at": string | null,"lifecycle_status": string,"notes": string | null,"outstanding_minor": number | null,"payment_instructions": string | null,"subtotal_minor": number,"tax_minor": number,"tax_rate_bp": number,"total_minor": number,"updated_at": string
+                    "amount_paid_minor": number,"business_id": string,"business_snapshot": Json | null,"cancelled_at": string | null,"created_at": string,"credited_minor": number,"currency": string,"customer_id": string,"customer_name": string,"customer_snapshot": Json | null,"delivery_status": string,"discount_bp": number,"discount_minor": number,"display_status": string | null,"due_date": string,"gst_registered": boolean,"id": string,"invoice_number": string | null,"issue_date": string,"issued_at": string | null,"lifecycle_status": string,"notes": string | null,"outstanding_minor": number | null,"payment_instructions": string | null,"subtotal_minor": number,"tax_minor": number,"tax_rate_bp": number,"total_minor": number,"updated_at": string
                   }
                   ComputedFields: never
                   Relationships: [
@@ -382,6 +440,7 @@ isOneToOne: false
 "business_snapshot": Json | null,
 "cancelled_at": string | null,
 "created_at": string,
+"credited_minor": number,
 "currency": string,
 "customer_id": string,
 "customer_snapshot": Json | null,
@@ -416,6 +475,7 @@ isOneToOne: false
 "business_snapshot": Json | null,
 "cancelled_at": string | null,
 "created_at": string,
+"credited_minor": number,
 "currency": string,
 "customer_id": string,
 "customer_snapshot": Json | null,
@@ -497,6 +557,34 @@ isOneToOne: false
 "is_quote_owner":
 { Args: { "p_quote_id": string }; Returns: boolean
                            },
+"issue_credit_note":
+{ Args: { "p_credit_all"?: boolean,"p_idempotency_key": string,"p_invoice_id": string,"p_items"?: Json,"p_reason": string }; Returns: {
+              "business_id": string,
+"business_snapshot": NonNullable<Json>,
+"created_at": string,
+"credit_date": string,
+"credit_note_number": string,
+"currency": string,
+"customer_snapshot": NonNullable<Json>,
+"discount_bp": number,
+"discount_minor": number,
+"gst_registered": boolean,
+"id": string,
+"idempotency_key": string,
+"invoice_id": string,
+"invoice_number": string,
+"reason": string,
+"subtotal_minor": number,
+"tax_minor": number,
+"tax_rate_bp": number,
+"total_minor": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "credit_notes"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "issue_invoice":
 { Args: { "p_invoice_id": string }; Returns: {
               "amount_paid_minor": number,
@@ -504,6 +592,7 @@ isOneToOne: false
 "business_snapshot": Json | null,
 "cancelled_at": string | null,
 "created_at": string,
+"credited_minor": number,
 "currency": string,
 "customer_id": string,
 "customer_snapshot": Json | null,
@@ -643,6 +732,7 @@ isOneToOne: false
 "business_snapshot": Json | null,
 "cancelled_at": string | null,
 "created_at": string,
+"credited_minor": number,
 "currency": string,
 "customer_id": string,
 "customer_snapshot": Json | null,

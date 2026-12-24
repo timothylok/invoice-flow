@@ -52,7 +52,7 @@ Only `.env.example` is tracked. `.env.local` is git-ignored.
 src/app/(app)/      signed-in pages (dashboard, invoices, customers, items, settings)
 src/app/(auth)/     login, register, forgot/reset password
 src/app/api/v1/     REST API (cookie or Bearer auth)
-src/features/       pure domain logic (invoice maths, status, view model, dashboard periods)
+src/features/       pure domain logic (invoice maths, status, view model, dashboard periods, credit notes)
 src/services/       data access shared by the API and server actions
 src/lib/            money, validation, email, pdf, supabase, api helpers
 supabase/migrations schema, RLS, RPCs

@@ -130,7 +130,7 @@ export function InvoicePdf({ vm, logo }: { vm: InvoiceViewModel; logo?: { data: 
         ) : null}
         {vm.notes ? (
           <View style={s.block} wrap={false}>
-            <Text style={s.label}>Notes</Text>
+            <Text style={s.label}>{vm.notesLabel}</Text>
             <Text style={s.muted}>{vm.notes}</Text>
           </View>
         ) : null}

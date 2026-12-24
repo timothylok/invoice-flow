@@ -16,9 +16,14 @@ import { uuidSchema } from "@/lib/validation/common";
 import { ServiceError } from "@/services/errors";
 import { getInvoice } from "@/services/invoice-service";
 import { listPayments } from "@/services/payment-service";
+import { listCreditNotes } from "@/services/credit-note-service";
+import { sumCredited } from "@/features/credit-notes/domain";
+import { milliToQuantityString, quantityToMilli } from "@/features/invoices/domain";
 import { listEmailEvents } from "@/services/send-service";
 import { nzToday } from "@/lib/dates";
 import { cancelInvoiceAction, deleteDraftAction, issueInvoiceAction } from "../actions";
+import { CreditNote } from "./credit-note";
+import { CreditNotes } from "./credit-notes";
 import { EmailHistory } from "./email-history";
 import { PaymentHistory } from "./payment-history";
 import { RecordPayment } from "./record-payment";
@@ -51,7 +56,9 @@ async function Content({ params, searchParams }: { params: PageProps<"/invoices/
   const db = await createClient();
   const events = draft ? [] : await listEmailEvents(db, id);
   const payments = draft ? [] : await listPayments(db, id);
-  const outstanding = inv.total_minor - inv.amount_paid_minor;
+  const creditNotes = draft ? [] : await listCreditNotes(db, id);
+  const creditedSoFar = sumCredited(creditNotes);
+  const outstanding = inv.total_minor - inv.credited_minor - inv.amount_paid_minor;
   const emailMode = getEmailMode();
 
   return (
@@ -120,6 +127,7 @@ async function Content({ params, searchParams }: { params: PageProps<"/invoices/
               <p className="whitespace-pre-line text-muted-foreground">{inv.payment_instructions}</p>
             </section>
           ) : null}
+          {!draft ? <CreditNotes notes={creditNotes} currency={inv.currency} /> : null}
           {!draft ? <PaymentHistory payments={payments} currency={inv.currency} invoiceId={id} canReverse={inv.lifecycle_status === "issued"} /> : null}
           {!draft ? <EmailHistory events={events} /> : null}
         </div>
@@ -134,7 +142,7 @@ async function Content({ params, searchParams }: { params: PageProps<"/invoices/
             ))}
             {!draft ? (
               <div className="flex justify-between text-muted-foreground">
-                <dt>Outstanding</dt>
+                <dt>{outstanding < 0 ? "Credit owed to customer" : "Outstanding"}</dt>
                 <dd>{vm.amountDue}</dd>
               </div>
             ) : null}
@@ -164,6 +172,19 @@ async function Content({ params, searchParams }: { params: PageProps<"/invoices/
                 {inv.lifecycle_status === "issued" && outstanding > 0 ? (
                   <RecordPayment invoiceId={id} outstandingMinor={outstanding} outstandingLabel={vm.amountDue} today={nzToday()} />
                 ) : null}
+                {inv.lifecycle_status === "issued" && inv.subtotal_minor > creditedSoFar.subtotal_minor ? (
+                  <CreditNote
+                    invoiceId={id}
+                    invoiceNumber={inv.invoice_number ?? ""}
+                    currency={inv.currency}
+                    gst={inv.gst_registered}
+                    discountBp={inv.discount_bp}
+                    taxRateBp={inv.tax_rate_bp}
+                    invoiceSubtotalMinor={inv.subtotal_minor}
+                    prior={creditedSoFar}
+                    lines={items.map((i) => ({ id: i.id, description: i.description, quantity: milliToQuantityString(quantityToMilli(i.quantity)), quantityMilli: quantityToMilli(i.quantity), unitPriceMinor: i.unit_price_minor }))}
+                  />
+                ) : null}
                 <a href={`/api/v1/invoices/${id}/pdf`} target="_blank" rel="noopener" className={buttonVariants({ variant: "outline" })}>
                   <FileText aria-hidden /> View PDF
                 </a>
@@ -172,7 +193,7 @@ async function Content({ params, searchParams }: { params: PageProps<"/invoices/
                 </a>
               </div>
             ) : null}
-            {inv.lifecycle_status === "issued" && inv.amount_paid_minor === 0 ? <CancelInvoiceButton action={cancelInvoiceAction.bind(null, id)} /> : null}
+            {inv.lifecycle_status === "issued" && inv.amount_paid_minor === 0 && inv.credited_minor === 0 ? <CancelInvoiceButton action={cancelInvoiceAction.bind(null, id)} /> : null}
           </div>
         </aside>
       </div>

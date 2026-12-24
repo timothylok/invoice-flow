@@ -13,6 +13,8 @@ const LABELS: Record<DisplayStatus, string> = {
   paid: "Paid",
   overdue: "Overdue",
   cancelled: "Cancelled",
+  credited: "Credited",
+  credit_owed: "Credit owed",
 };
 
 const STYLES: Record<DisplayStatus, string> = {
@@ -23,6 +25,8 @@ const STYLES: Record<DisplayStatus, string> = {
   paid: "bg-emerald-100 text-emerald-800",
   overdue: "bg-red-100 text-red-800",
   cancelled: "bg-muted text-muted-foreground line-through",
+  credited: "bg-muted text-foreground",
+  credit_owed: "bg-violet-100 text-violet-900",
 };
 
 export function statusLabel(s: DisplayStatus) {
